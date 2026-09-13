@@ -188,6 +188,46 @@
     font-size:20px;
 }
 
+
+.ranking-player-link{
+    display:block;
+    text-decoration:none;
+    color:inherit;
+    border-radius:14px;
+    transition:transform .18s ease, background .18s ease;
+}
+
+.ranking-player-link:hover{
+    transform:translateX(3px);
+}
+
+.ranking-name{
+    display:flex;
+    align-items:center;
+    gap:8px;
+}
+
+.ranking-name .evolucao-icon,
+.mobile-name .evolucao-icon{
+    font-size:14px;
+    opacity:.7;
+}
+
+.mobile-player-link{
+    flex:1;
+    min-width:0;
+    display:flex;
+    align-items:center;
+    gap:14px;
+    text-decoration:none;
+    color:inherit;
+    border-radius:14px;
+}
+
+.mobile-player-link:active{
+    opacity:.8;
+}
+
 @media(max-width:768px){
     .ranking-box{
         border-radius:22px;
@@ -291,20 +331,26 @@
             </td>
 
             <td>
-                <div class="ranking-player">
+                <a
+                    href="{% url 'evolucao_ranking_jogador' r.categoria.id r.jogador.id %}"
+                    class="ranking-player-link"
+                    title="Ver evolução de {{ r.jogador.nome }} no ranking"
+                >
+                    <div class="ranking-player">
 
-                    {% if r.jogador.foto %}
-                        <img src="{{ r.jogador.foto.url }}" class="ranking-photo">
-                    {% else %}
-                        <div class="ranking-photo"></div>
-                    {% endif %}
+                        {% if r.jogador.foto %}
+                            <img src="{{ r.jogador.foto.url }}" class="ranking-photo" alt="{{ r.jogador.nome }}">
+                        {% else %}
+                            <div class="ranking-photo"></div>
+                        {% endif %}
 
-                    <div>
-                        <div class="ranking-name">
-                            {{ r.jogador.nome }}
-                        </div>
+                        <div>
+                            <div class="ranking-name">
+                                {{ r.jogador.nome }}
+                                <span class="evolucao-icon">📈</span>
+                            </div>
 
-                        <div class="ranking-sub">
+                            <div class="ranking-sub">
                             Categoria {{ r.categoria.categoria }}
 
                             {% if r.categoria.categoria != 'A' and r.posicao <= 2 %}
@@ -328,10 +374,11 @@
                                 · 🔴 Rebaixamento
 
                             {% endif %}
+                            </div>
                         </div>
-                    </div>
 
-                </div>
+                    </div>
+                </a>
             </td>
 
             <td class="center">{{ r.pontos }}</td>
@@ -415,19 +462,25 @@
 
                 </div>
 
-                {% if r.jogador.foto %}
-                    <img src="{{ r.jogador.foto.url }}" class="ranking-photo">
-                {% else %}
-                    <div class="ranking-photo"></div>
-                {% endif %}
+                <a
+                    href="{% url 'evolucao_ranking_jogador' r.categoria.id r.jogador.id %}"
+                    class="mobile-player-link"
+                    title="Ver evolução de {{ r.jogador.nome }} no ranking"
+                >
+                    {% if r.jogador.foto %}
+                        <img src="{{ r.jogador.foto.url }}" class="ranking-photo" alt="{{ r.jogador.nome }}">
+                    {% else %}
+                        <div class="ranking-photo"></div>
+                    {% endif %}
 
-                <div class="mobile-info">
+                    <div class="mobile-info">
 
-                    <div class="mobile-name">
-                        {{ r.jogador.nome }}
-                    </div>
+                        <div class="mobile-name">
+                            {{ r.jogador.nome }}
+                            <span class="evolucao-icon">📈</span>
+                        </div>
 
-                    <div class="mobile-status">
+                        <div class="mobile-status">
                         Categoria {{ r.categoria.categoria }}
 
                         {% if r.categoria.categoria != 'A' and r.posicao <= 2 %}
@@ -447,9 +500,10 @@
                             · 🔴 Rebaixamento
 
                         {% endif %}
-                    </div>
+                        </div>
 
-                </div>
+                    </div>
+                </a>
 
             </div>
 

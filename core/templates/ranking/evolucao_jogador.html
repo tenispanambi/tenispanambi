@@ -1,0 +1,669 @@
+{% extends 'base/base.html' %}
+
+{% block content %}
+
+<style>
+.evolucao-page{
+    max-width:1180px;
+    margin:32px auto 60px;
+    padding:0 18px;
+}
+
+.evolucao-back{
+    display:inline-flex;
+    align-items:center;
+    gap:8px;
+    margin-bottom:18px;
+    color:#0b4d91;
+    font-weight:800;
+    text-decoration:none;
+}
+
+.evolucao-hero{
+    background:linear-gradient(135deg,#07396d,#0b4d91);
+    color:white;
+    border-radius:28px;
+    padding:28px;
+    display:flex;
+    align-items:center;
+    gap:24px;
+    box-shadow:0 14px 35px rgba(11,77,145,.18);
+}
+
+.evolucao-foto{
+    width:126px;
+    height:126px;
+    border-radius:50%;
+    object-fit:cover;
+    border:5px solid rgba(255,255,255,.92);
+    background:#dbeafe;
+    flex-shrink:0;
+}
+
+.evolucao-foto-fallback{
+    display:flex;
+    align-items:center;
+    justify-content:center;
+    font-size:48px;
+    font-weight:900;
+    color:#0b4d91;
+}
+
+.evolucao-identidade{
+    flex:1;
+    min-width:0;
+}
+
+.evolucao-kicker{
+    font-size:14px;
+    font-weight:900;
+    letter-spacing:.09em;
+    text-transform:uppercase;
+    opacity:.82;
+}
+
+.evolucao-nome{
+    margin:5px 0 7px;
+    font-size:38px;
+    line-height:1.08;
+}
+
+.evolucao-meta{
+    font-size:16px;
+    opacity:.9;
+}
+
+.posicao-atual{
+    min-width:150px;
+    padding:18px 22px;
+    border-radius:22px;
+    background:rgba(255,255,255,.13);
+    text-align:center;
+    backdrop-filter:blur(8px);
+}
+
+.posicao-atual span{
+    display:block;
+    font-size:13px;
+    font-weight:800;
+    text-transform:uppercase;
+    opacity:.8;
+}
+
+.posicao-atual strong{
+    display:block;
+    font-size:48px;
+    line-height:1.05;
+    margin-top:4px;
+}
+
+.resumo-grid{
+    display:grid;
+    grid-template-columns:repeat(4,1fr);
+    gap:14px;
+    margin-top:20px;
+}
+
+.resumo-card{
+    background:white;
+    border-radius:20px;
+    border:1px solid #e5e7eb;
+    padding:18px;
+    box-shadow:0 5px 18px rgba(0,0,0,.05);
+}
+
+.resumo-card span{
+    display:block;
+    color:#64748b;
+    font-size:13px;
+    font-weight:800;
+    text-transform:uppercase;
+    margin-bottom:6px;
+}
+
+.resumo-card strong{
+    color:#0b4d91;
+    font-size:29px;
+}
+
+.evolucao-positiva{
+    color:#16a34a !important;
+}
+
+.evolucao-negativa{
+    color:#dc2626 !important;
+}
+
+.evolucao-neutra{
+    color:#64748b !important;
+}
+
+.painel{
+    margin-top:22px;
+    background:white;
+    border-radius:24px;
+    border:1px solid #e5e7eb;
+    box-shadow:0 6px 22px rgba(0,0,0,.06);
+    overflow:hidden;
+}
+
+.painel-header{
+    padding:22px 24px 8px;
+}
+
+.painel-title{
+    margin:0;
+    color:#0b4d91;
+    font-size:25px;
+}
+
+.painel-subtitle{
+    color:#64748b;
+    margin:6px 0 0;
+    font-size:14px;
+}
+
+.grafico-scroll{
+    overflow-x:auto;
+    padding:10px 18px 24px;
+}
+
+.grafico-wrap{
+    min-width:720px;
+    height:400px;
+    position:relative;
+}
+
+#graficoRanking{
+    width:100%;
+    height:100%;
+    display:block;
+}
+
+.tabela-wrap{
+    overflow-x:auto;
+}
+
+.evolucao-table{
+    width:100%;
+    border-collapse:collapse;
+    min-width:700px;
+}
+
+.evolucao-table th{
+    background:#0b4d91;
+    color:white;
+    padding:13px 14px;
+    font-size:13px;
+    text-transform:uppercase;
+    text-align:center;
+}
+
+.evolucao-table td{
+    padding:14px;
+    border-bottom:1px solid #edf2f7;
+    text-align:center;
+    font-weight:700;
+    color:#334155;
+}
+
+.evolucao-table tbody tr:hover{
+    background:#f8fafc;
+}
+
+.rodada-badge{
+    display:inline-flex;
+    width:36px;
+    height:36px;
+    border-radius:50%;
+    align-items:center;
+    justify-content:center;
+    background:#e8f1ff;
+    color:#0b4d91;
+    font-weight:900;
+}
+
+.pos-badge{
+    display:inline-block;
+    min-width:48px;
+    padding:6px 10px;
+    border-radius:999px;
+    background:#0b4d91;
+    color:white;
+    font-weight:900;
+}
+
+.sem-dados{
+    padding:40px 20px;
+    text-align:center;
+    color:#64748b;
+}
+
+@media(max-width:800px){
+    .evolucao-page{
+        margin-top:16px;
+        padding:0 12px;
+    }
+
+    .evolucao-hero{
+        border-radius:22px;
+        padding:20px;
+        display:grid;
+        grid-template-columns:86px 1fr;
+        gap:14px;
+    }
+
+    .evolucao-foto{
+        width:86px;
+        height:86px;
+        border-width:4px;
+    }
+
+    .evolucao-foto-fallback{
+        font-size:34px;
+    }
+
+    .evolucao-nome{
+        font-size:25px;
+        overflow-wrap:anywhere;
+    }
+
+    .evolucao-meta{
+        font-size:14px;
+    }
+
+    .posicao-atual{
+        grid-column:1 / -1;
+        min-width:0;
+        padding:13px;
+        display:flex;
+        align-items:center;
+        justify-content:center;
+        gap:10px;
+    }
+
+    .posicao-atual strong{
+        font-size:34px;
+        margin:0;
+    }
+
+    .resumo-grid{
+        grid-template-columns:1fr 1fr;
+        gap:10px;
+    }
+
+    .resumo-card{
+        padding:14px;
+    }
+
+    .resumo-card strong{
+        font-size:24px;
+    }
+
+    .painel-header{
+        padding:18px 18px 6px;
+    }
+
+    .painel-title{
+        font-size:21px;
+    }
+
+    .grafico-scroll{
+        padding-left:10px;
+        padding-right:10px;
+    }
+}
+</style>
+
+<div class="evolucao-page">
+
+    <a href="{% url 'ranking' %}" class="evolucao-back">
+        ← Voltar ao Ranking Oficial
+    </a>
+
+    <section class="evolucao-hero">
+
+        {% if jogador.foto %}
+            <img
+                src="{{ jogador.foto.url }}"
+                alt="{{ jogador.nome }}"
+                class="evolucao-foto"
+            >
+        {% else %}
+            <div class="evolucao-foto evolucao-foto-fallback">
+                {{ jogador.nome|slice:":1"|upper }}
+            </div>
+        {% endif %}
+
+        <div class="evolucao-identidade">
+            <div class="evolucao-kicker">
+                Evolução no Ranking
+            </div>
+
+            <h1 class="evolucao-nome">
+                {{ jogador.nome }}
+            </h1>
+
+            <div class="evolucao-meta">
+                Categoria {{ categoria.categoria }}
+                · {{ torneio_ativo.nome }}
+                · {{ maior_rodada }} rodada{{ maior_rodada|pluralize:"s" }} disputada{{ maior_rodada|pluralize:"s" }}
+            </div>
+        </div>
+
+        <div class="posicao-atual">
+            <span>Posição atual</span>
+            <strong>{{ ranking_atual.posicao }}º</strong>
+        </div>
+
+    </section>
+
+    <section class="resumo-grid">
+
+        <div class="resumo-card">
+            <span>Melhor posição</span>
+            <strong>{{ melhor_posicao }}º</strong>
+        </div>
+
+        <div class="resumo-card">
+            <span>Pior posição</span>
+            <strong>{{ pior_posicao }}º</strong>
+        </div>
+
+        <div class="resumo-card">
+            <span>Na 1ª rodada</span>
+            <strong>{{ primeira_posicao }}º</strong>
+        </div>
+
+        <div class="resumo-card">
+            <span>Evolução</span>
+
+            {% if evolucao_total > 0 %}
+                <strong class="evolucao-positiva">
+                    ▲ {{ evolucao_total }}
+                </strong>
+            {% elif evolucao_total < 0 %}
+                <strong class="evolucao-negativa">
+                    ▼ {{ evolucao_total|stringformat:"+d"|cut:"+" }}
+                </strong>
+            {% else %}
+                <strong class="evolucao-neutra">
+                    — 0
+                </strong>
+            {% endif %}
+        </div>
+
+    </section>
+
+    <section class="painel">
+
+        <div class="painel-header">
+            <h2 class="painel-title">
+                📈 Posição por rodada
+            </h2>
+            <p class="painel-subtitle">
+                Quanto mais alto no gráfico, melhor a colocação. A posição 1º fica no topo.
+            </p>
+        </div>
+
+        {% if historico %}
+
+            {{ historico|json_script:"dados-evolucao-ranking" }}
+
+            <div class="grafico-scroll">
+                <div class="grafico-wrap">
+                    <canvas id="graficoRanking"></canvas>
+                </div>
+            </div>
+
+        {% else %}
+
+            <div class="sem-dados">
+                Ainda não existem rodadas confirmadas para gerar a evolução deste jogador.
+            </div>
+
+        {% endif %}
+
+    </section>
+
+    {% if historico %}
+    <section class="painel">
+
+        <div class="painel-header">
+            <h2 class="painel-title">
+                Histórico por rodada
+            </h2>
+            <p class="painel-subtitle">
+                Posição e números utilizados na classificação ao final de cada rodada.
+            </p>
+        </div>
+
+        <div class="tabela-wrap">
+            <table class="evolucao-table">
+                <thead>
+                    <tr>
+                        <th>Rodada</th>
+                        <th>Posição</th>
+                        <th>Pontos</th>
+                        <th>Vitórias</th>
+                        <th>Derrotas</th>
+                        <th>Saldo games</th>
+                    </tr>
+                </thead>
+                <tbody>
+
+                    {% for item in historico %}
+                    <tr>
+                        <td>
+                            <span class="rodada-badge">
+                                {{ item.rodada }}
+                            </span>
+                        </td>
+
+                        <td>
+                            <span class="pos-badge">
+                                {{ item.posicao }}º
+                            </span>
+                        </td>
+
+                        <td>{{ item.pontos }}</td>
+                        <td style="color:#16a34a;">{{ item.vitorias }}</td>
+                        <td style="color:#dc2626;">{{ item.derrotas }}</td>
+
+                        <td>
+                            {% if item.saldo_games > 0 %}
+                                <span style="color:#16a34a;">+{{ item.saldo_games }}</span>
+                            {% elif item.saldo_games < 0 %}
+                                <span style="color:#dc2626;">{{ item.saldo_games }}</span>
+                            {% else %}
+                                0
+                            {% endif %}
+                        </td>
+                    </tr>
+                    {% endfor %}
+
+                </tbody>
+            </table>
+        </div>
+
+    </section>
+    {% endif %}
+
+</div>
+
+{% if historico %}
+<script>
+(function(){
+
+    const elementoDados = document.getElementById('dados-evolucao-ranking');
+    const canvas = document.getElementById('graficoRanking');
+
+    if(!elementoDados || !canvas){
+        return;
+    }
+
+    const dados = JSON.parse(elementoDados.textContent);
+    const contexto = canvas.getContext('2d');
+
+    function desenhar(){
+
+        const container = canvas.parentElement;
+        const larguraCss = Math.max(720, container.clientWidth);
+        const alturaCss = 400;
+        const dpr = window.devicePixelRatio || 1;
+
+        canvas.style.width = larguraCss + 'px';
+        canvas.style.height = alturaCss + 'px';
+
+        canvas.width = Math.round(larguraCss * dpr);
+        canvas.height = Math.round(alturaCss * dpr);
+
+        contexto.setTransform(dpr, 0, 0, dpr, 0, 0);
+        contexto.clearRect(0, 0, larguraCss, alturaCss);
+
+        const margem = {
+            topo: 48,
+            direita: 35,
+            baixo: 54,
+            esquerda: 58
+        };
+
+        const larguraGrafico = larguraCss - margem.esquerda - margem.direita;
+        const alturaGrafico = alturaCss - margem.topo - margem.baixo;
+
+        const maiorPosicaoHistorico = Math.max(
+            ...dados.map(item => Number(item.posicao)),
+            Number('{{ total_jogadores }}') || 1
+        );
+
+        const maxPos = Math.max(2, maiorPosicaoHistorico);
+
+        function x(indice){
+            if(dados.length === 1){
+                return margem.esquerda + larguraGrafico / 2;
+            }
+
+            return margem.esquerda +
+                (indice * larguraGrafico / (dados.length - 1));
+        }
+
+        function y(posicao){
+            return margem.topo +
+                ((Number(posicao) - 1) / (maxPos - 1)) * alturaGrafico;
+        }
+
+        contexto.font = '700 12px Arial, sans-serif';
+        contexto.textBaseline = 'middle';
+
+        // Linhas horizontais e posições.
+        let passoPosicao = 1;
+
+        if(maxPos > 12){
+            passoPosicao = 2;
+        }
+
+        if(maxPos > 24){
+            passoPosicao = 5;
+        }
+
+        for(let pos = 1; pos <= maxPos; pos += passoPosicao){
+
+            const yy = y(pos);
+
+            contexto.beginPath();
+            contexto.strokeStyle = '#e5e7eb';
+            contexto.lineWidth = 1;
+            contexto.moveTo(margem.esquerda, yy);
+            contexto.lineTo(larguraCss - margem.direita, yy);
+            contexto.stroke();
+
+            contexto.fillStyle = '#64748b';
+            contexto.textAlign = 'right';
+            contexto.fillText(
+                pos + 'º',
+                margem.esquerda - 12,
+                yy
+            );
+        }
+
+        // Eixo de rodadas.
+        dados.forEach((item, indice) => {
+
+            const xx = x(indice);
+
+            contexto.fillStyle = '#64748b';
+            contexto.textAlign = 'center';
+            contexto.fillText(
+                'R' + item.rodada,
+                xx,
+                alturaCss - 24
+            );
+        });
+
+        // Linha da evolução.
+        contexto.beginPath();
+        contexto.strokeStyle = '#0b4d91';
+        contexto.lineWidth = 4;
+        contexto.lineJoin = 'round';
+        contexto.lineCap = 'round';
+
+        dados.forEach((item, indice) => {
+
+            const xx = x(indice);
+            const yy = y(item.posicao);
+
+            if(indice === 0){
+                contexto.moveTo(xx, yy);
+            }else{
+                contexto.lineTo(xx, yy);
+            }
+        });
+
+        contexto.stroke();
+
+        // Pontos e rótulos.
+        dados.forEach((item, indice) => {
+
+            const xx = x(indice);
+            const yy = y(item.posicao);
+
+            contexto.beginPath();
+            contexto.fillStyle = indice === dados.length - 1
+                ? '#f59e0b'
+                : '#0b4d91';
+            contexto.arc(xx, yy, 7, 0, Math.PI * 2);
+            contexto.fill();
+
+            contexto.beginPath();
+            contexto.strokeStyle = '#ffffff';
+            contexto.lineWidth = 3;
+            contexto.arc(xx, yy, 7, 0, Math.PI * 2);
+            contexto.stroke();
+
+            const rotuloY = Math.max(18, yy - 21);
+
+            contexto.font = '900 13px Arial, sans-serif';
+            contexto.fillStyle = '#0f172a';
+            contexto.textAlign = 'center';
+            contexto.fillText(
+                item.posicao + 'º',
+                xx,
+                rotuloY
+            );
+        });
+    }
+
+    desenhar();
+
+    let timerResize = null;
+
+    window.addEventListener('resize', function(){
+        clearTimeout(timerResize);
+        timerResize = setTimeout(desenhar, 120);
+    });
+
+})();
+</script>
+{% endif %}
+
+{% endblock %}

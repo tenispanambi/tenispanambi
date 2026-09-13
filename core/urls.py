@@ -54,6 +54,12 @@ urlpatterns = [
     ),
 
     path(
+        'ranking/evolucao/<int:categoria_id>/<int:jogador_id>/',
+        views.evolucao_ranking_jogador,
+        name='evolucao_ranking_jogador'
+    ),
+
+    path(
         'head-to-head/',
         views.headtohead,
         name='headtohead'
