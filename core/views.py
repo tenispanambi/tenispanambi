@@ -1695,30 +1695,31 @@ def meu_painel(request):
 
 @login_required
 def meus_jogos(request):
+    """Exibe o histórico e indica se cada jogo compõe as melhores rodadas.
 
-    jogador = Jogador.objects.filter(
-        usuario=request.user
-    ).first()
-
+    Replica os critérios de seleção do serviço de ranking, sem alterar o banco.
+    """
+    jogador = Jogador.objects.filter(usuario=request.user).first()
     if not jogador:
         return redirect('meu_perfil')
 
-    participacoes = ParticipanteJogo.objects.filter(
-        jogador=jogador
-    ).select_related(
-        'jogo',
-        'jogo__torneio',
-        'jogo__categoria'
-    ).order_by(
-        'jogo__rodada',
-        'jogo__id'
+    participacoes = list(
+        ParticipanteJogo.objects.filter(jogador=jogador)
+        .select_related('jogo', 'jogo__torneio', 'jogo__categoria')
+        .order_by('jogo__rodada', 'jogo__id', 'id')
     )
 
+    # O ranking oficial considera apenas participantes inscritos e ativos,
+    # jogos confirmados de Championship Duplas na fase regular, e limita
+    # a quantidade de partidas por jogador em cada rodada.
     controle_rodadas = {}
     rodadas_validas = {}
+    inscricoes_ativas = set(
+        InscricaoTorneio.objects.filter(jogador=jogador, ativo=True)
+        .values_list('torneio_id', 'categoria_id')
+    )
 
     for p in participacoes:
-
         jogo = p.jogo
         categoria = jogo.categoria
         rodada = jogo.rodada or 0
@@ -1738,24 +1739,29 @@ def meus_jogos(request):
             p.motivo_desconsiderado = 'Jogo ainda não confirmado.'
             continue
 
-        if not categoria:
-            p.motivo_desconsiderado = 'Jogo sem categoria.'
+        if not categoria or not jogo.torneio_id:
+            p.motivo_desconsiderado = 'Jogo sem torneio ou categoria.'
             continue
 
-        if rodada > categoria.rodadas_contabilizadas:
-            p.motivo_desconsiderado = 'Rodada fora do limite contabilizado.'
+        if jogo.fase not in (None, ''):
+            p.historico_valido = True
+            p.motivo_desconsiderado = 'Jogo de fase final: não soma pontos da fase regular.'
             continue
 
-        chave = f'{jogador.id}_{categoria.id}_{rodada}'
-
-        if chave not in controle_rodadas:
-            controle_rodadas[chave] = 0
-
-        if controle_rodadas[chave] >= categoria.max_jogos_por_rodada:
-            p.motivo_desconsiderado = 'Excedeu o limite de jogos contabilizados nesta rodada.'
+        if (jogo.torneio_id, categoria.id) not in inscricoes_ativas:
+            p.historico_valido = True
+            p.motivo_desconsiderado = 'Jogador sem inscrição ativa nesta categoria.'
             continue
 
-        controle_rodadas[chave] += 1
+        # Não existe corte cronológico na 12ª rodada: valem as melhores
+        # pontuações entre todas as rodadas disputadas (até a 18ª).
+        chave = (jogo.torneio_id, categoria.id, rodada)
+        if controle_rodadas.get(chave, 0) >= categoria.max_jogos_por_rodada:
+            p.historico_valido = True
+            p.motivo_desconsiderado = 'Excedeu o limite de jogos válidos nesta rodada.'
+            continue
+
+        controle_rodadas[chave] = controle_rodadas.get(chave, 0) + 1
         p.historico_valido = True
 
         if p.lado == 'A':
@@ -1763,88 +1769,50 @@ def meus_jogos(request):
         else:
             games_feitos = jogo.total_games_lado_b()
 
-        if p.vencedor:
-            p.pontos_calculados = 20 + games_feitos
-        else:
-            p.pontos_calculados = 5 + games_feitos
-
-        chave_rodada = f'{categoria.id}_{rodada}'
-
+        p.pontos_calculados = (20 if p.vencedor else 5) + games_feitos
+        chave_rodada = chave
         if chave_rodada not in rodadas_validas:
             rodadas_validas[chave_rodada] = {
                 'categoria': categoria,
                 'rodada': rodada,
                 'pontos': 0,
-                'participacoes': []
+                'participacoes': [],
             }
-
         rodadas_validas[chave_rodada]['pontos'] += p.pontos_calculados
         rodadas_validas[chave_rodada]['participacoes'].append(p)
 
+    # Seleciona as melhores rodadas independentemente do número da rodada.
+    # Usa melhores_resultados, como o serviço oficial recalcular_ranking().
     rodadas_por_categoria = {}
+    for chave, dados in rodadas_validas.items():
+        grupo = (chave[0], chave[1])
+        rodadas_por_categoria.setdefault(grupo, []).append(dados)
 
-    for dados_rodada in rodadas_validas.values():
+    for lista_rodadas in rodadas_por_categoria.values():
+        categoria = lista_rodadas[0]['categoria']
+        limite = categoria.melhores_resultados
+        ordenadas = sorted(lista_rodadas, key=lambda r: r['pontos'], reverse=True)
+        melhores = ordenadas[:limite] if limite and limite > 0 else ordenadas
+        chaves_melhores = {id(r) for r in melhores}
 
-        categoria = dados_rodada['categoria']
+        for dados in ordenadas:
+            conta = id(dados) in chaves_melhores
+            for p in dados['participacoes']:
+                p.pontos_rodada = dados['pontos']
+                p.contabilizado = conta
+                p.motivo_desconsiderado = '' if conta else 'Rodada descartada: fora das melhores pontuações.'
 
-        if categoria.id not in rodadas_por_categoria:
-            rodadas_por_categoria[categoria.id] = []
-
-        rodadas_por_categoria[categoria.id].append(dados_rodada)
-
-    for categoria_id, lista_rodadas in rodadas_por_categoria.items():
-
-        lista_rodadas_ordenadas = sorted(
-            lista_rodadas,
-            key=lambda r: r['pontos'],
-            reverse=True
-        )
-
-        if lista_rodadas_ordenadas:
-            categoria = lista_rodadas_ordenadas[0]['categoria']
-            limite = categoria.melhores_resultados
-        else:
-            limite = 0
-
-        melhores_rodadas = lista_rodadas_ordenadas[:limite]
-
-        chaves_melhores = set()
-
-        for r in melhores_rodadas:
-            chaves_melhores.add(
-                f"{r['categoria'].id}_{r['rodada']}"
-            )
-
-        for r in lista_rodadas_ordenadas:
-
-            chave_rodada = f"{r['categoria'].id}_{r['rodada']}"
-
-            for p in r['participacoes']:
-
-                p.pontos_rodada = r['pontos']
-
-                if chave_rodada in chaves_melhores:
-                    p.contabilizado = True
-                    p.motivo_desconsiderado = ''
-                else:
-                    p.contabilizado = False
-                    p.motivo_desconsiderado = 'Rodada fora dos melhores resultados.'
-
-    participacoes = sorted(
-        participacoes,
+    participacoes.sort(
         key=lambda p: (
             -(p.jogo.data_jogo.toordinal() if p.jogo.data_jogo else 0),
-            -(p.jogo.id or 0)
+            -(p.jogo.id or 0),
         )
     )
 
-    return render(
-        request,
-        'jogador/meus_jogos.html',
-        {
-            'participacoes': participacoes
-        }
-    )
+    return render(request, 'jogador/meus_jogos.html', {
+        'participacoes': participacoes,
+    })
+
 
 @login_required
 def lancar_resultado(request, jogo_id):
