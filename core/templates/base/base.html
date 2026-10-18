@@ -767,6 +767,19 @@
         justify-self:center;
     }
 }
+
+/* Controles das notificações */
+.notificacao-menu .notificacao-linha{display:flex;align-items:stretch;border-bottom:1px solid #e5e7eb;background:white;}
+.notificacao-menu .notificacao-linha.nova{background:#eff6ff;}
+.notificacao-menu .notificacao-linha>a{flex:1;min-width:0;border-bottom:0;overflow-wrap:anywhere;}
+.notificacao-menu .notificacao-linha form{display:flex;align-items:center;padding:0 9px;}
+.notificacao-menu .notificacao-excluir{border:0;background:transparent;color:#64748b;cursor:pointer;font-size:20px;padding:7px 10px;border-radius:9px;}
+.notificacao-menu .notificacao-excluir:hover{background:#fee2e2;color:#b91c1c;}
+.notificacao-menu .notificacao-acoes{display:flex;flex-wrap:wrap;gap:8px;padding:10px 12px;border-bottom:1px solid #e5e7eb;}
+.notificacao-menu .notificacao-acoes form{flex:1;}
+.notificacao-menu .notificacao-acoes button{width:100%;background:#eef2f7;border:0;color:#0b4d91;padding:10px 8px;border-radius:9px;font-weight:700;cursor:pointer;font-size:12px;}
+.notificacao-menu .notificacao-acoes button.destrutivo{background:#fee2e2;color:#991b1b;}
+@media(max-width:768px){.notificacao-menu{right:50%;transform:translateX(50%);width:min(340px,calc(100vw - 28px));max-height:65vh;overflow-y:auto;}}
     </style>
 </head>
 
@@ -878,17 +891,33 @@
                 <strong>🔔 Notificações</strong>
 
                 {% for n in ultimas_notificacoes %}
-                    <a href="{{ n.link|default:'/notificacoes/' }}" class="{% if not n.lida %}nova{% endif %}">
-                        <b>{{ n.titulo }}</b>
-                        <small>{{ n.mensagem|truncatechars:60 }}</small>
-                    </a>
+                    <div class="notificacao-linha {% if not n.lida %}nova{% endif %}">
+                        <a href="{% url 'abrir_notificacao' n.id %}">
+                            <b>{{ n.titulo }}</b>
+                            <small>{{ n.mensagem|truncatechars:70 }}</small>
+                        </a>
+                        <form method="post" action="{% url 'excluir_notificacao' n.id %}">
+                            {% csrf_token %}
+                            <button type="submit" class="notificacao-excluir" title="Excluir esta notificação" aria-label="Excluir notificação">&times;</button>
+                        </form>
+                    </div>
                 {% empty %}
                     <p>Nenhuma notificação.</p>
                 {% endfor %}
 
-                <a href="/notificacoes/" class="ver-todas">
-                    Ver todas
-                </a>
+                {% if ultimas_notificacoes %}
+                <div class="notificacao-acoes">
+                    <form method="post" action="{% url 'marcar_notificacoes_lidas' %}">
+                        {% csrf_token %}
+                        <button type="submit">Marcar como lidas</button>
+                    </form>
+                    <form method="post" action="{% url 'limpar_notificacoes' %}" onsubmit="return confirm('Remover todas as suas notificações?');">
+                        {% csrf_token %}
+                        <button type="submit" class="destrutivo">Limpar todas</button>
+                    </form>
+                </div>
+                {% endif %}
+                <a href="{% url 'notificacoes' %}" class="ver-todas">Ver todas</a>
             </div>
 
         </div>

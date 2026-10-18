@@ -1927,12 +1927,46 @@ def resultados_pendentes(request):
     )
 
 
+def _avisar_resultado_confirmado(jogo, confirmado_por=None):
+    """Atualiza avisos pendentes e informa todos os participantes."""
+    Notificacao.objects.filter(
+        link=f'/resultado-pendente/{jogo.id}/'
+    ).delete()
+
+    confronto = jogo.descricao_confronto()
+    placar = jogo.placar_resumido()
+    prefixo = (
+        f'{confirmado_por.nome} confirmou o resultado.'
+        if confirmado_por else 'O resultado da partida foi confirmado.'
+    )
+    jogadores_ids = set(
+        jogo.participantes.values_list('jogador_id', flat=True)
+    )
+    for jogador_id in jogadores_ids:
+        notificacao = Notificacao.objects.create(
+            jogador_id=jogador_id,
+            titulo='✅ Resultado confirmado',
+            mensagem=(
+                f'{prefixo}\n\n'
+                f'{confronto}\n'
+                f'Placar: {placar}\n\n'
+                'O jogo foi confirmado e registrado no histórico.'
+            ),
+        )
+        notificacao.link = f'/abrir-notificacao/{notificacao.id}/'
+        notificacao.save(update_fields=['link'])
+
+
 @login_required
 def confirmar_resultado(request, jogo_id):
     jogo = get_object_or_404(
         Jogo,
         id=jogo_id
     )
+
+    if jogo.status == 'CONFIRMADO':
+        messages.info(request, 'Este resultado já está confirmado.')
+        return redirect('resultados_pendentes')
 
     jogo.status = 'CONFIRMADO'
     jogo.save()
@@ -1945,6 +1979,8 @@ def confirmar_resultado(request, jogo_id):
             jogo.torneio,
             jogo.categoria
         )
+
+    _avisar_resultado_confirmado(jogo)
 
     return redirect('resultados_pendentes')
 
@@ -2768,48 +2804,7 @@ def confirmar_resultado_usuario(request, jogo_id):
             jogo.categoria
         )
 
-    # ======================================================
-    # REMOVE TODAS AS NOTIFICAÇÕES PENDENTES DESTE JOGO
-    # Dessa forma, em duplas, a notificação desaparece
-    # para os dois adversários quando um deles confirma.
-    # ======================================================
-
-    Notificacao.objects.filter(
-        link=f'/resultado-pendente/{jogo.id}/'
-    ).delete()
-
-    confronto = jogo.descricao_confronto()
-    placar = jogo.placar_resumido()
-
-    # ======================================================
-    # AVISA OS JOGADORES DO LADO A
-    # Quem lançou e seu parceiro recebem a confirmação.
-    # ======================================================
-
-    jogadores_lado_a = ParticipanteJogo.objects.filter(
-        jogo=jogo,
-        lado='A'
-    ).select_related(
-        'jogador'
-    )
-
-    for participante_a in jogadores_lado_a:
-
-        notificacao = Notificacao.objects.create(
-            jogador=participante_a.jogador,
-            titulo='✅ Resultado confirmado',
-            mensagem=(
-                f'{jogador_logado.nome} confirmou o resultado.\n\n'
-                f'{confronto}\n'
-                f'Placar: {placar}\n\n'
-                'O jogo já está confirmado e contabilizado.'
-            )
-        )
-
-        notificacao.link = (
-            f'/abrir-notificacao/{notificacao.id}/'
-        )
-        notificacao.save(update_fields=['link'])
+    _avisar_resultado_confirmado(jogo, confirmado_por=jogador_logado)
 
     messages.success(
         request,
@@ -4173,6 +4168,40 @@ def painel_sistema(request):
     )
 
 @login_required
+def excluir_notificacao(request, notificacao_id):
+    if request.method != 'POST':
+        return redirect('notificacoes')
+    jogador = Jogador.objects.filter(usuario=request.user).first()
+    if not jogador:
+        return redirect('meu_perfil')
+    Notificacao.objects.filter(id=notificacao_id, jogador=jogador).delete()
+    return redirect('notificacoes')
+
+
+@login_required
+def limpar_notificacoes(request):
+    if request.method != 'POST':
+        return redirect('notificacoes')
+    jogador = Jogador.objects.filter(usuario=request.user).first()
+    if not jogador:
+        return redirect('meu_perfil')
+    Notificacao.objects.filter(jogador=jogador).delete()
+    messages.success(request, 'Suas notificações foram removidas.')
+    return redirect('notificacoes')
+
+
+@login_required
+def marcar_notificacoes_lidas(request):
+    if request.method != 'POST':
+        return redirect('notificacoes')
+    jogador = Jogador.objects.filter(usuario=request.user).first()
+    if not jogador:
+        return redirect('meu_perfil')
+    Notificacao.objects.filter(jogador=jogador, lida=False).update(lida=True)
+    return redirect('notificacoes')
+
+
+@login_required
 def notificacoes(request):
 
     jogador = Jogador.objects.filter(
@@ -4183,8 +4212,7 @@ def notificacoes(request):
         return redirect('/meu-perfil/')
 
     lista = Notificacao.objects.filter(
-        jogador=jogador,
-        lida=False
+        jogador=jogador
     ).order_by(
         '-criada_em'
     )
@@ -4193,7 +4221,8 @@ def notificacoes(request):
         request,
         'notificacoes/index.html',
         {
-            'notificacoes': lista
+            'notificacoes': lista,
+            'quantidade_nao_lidas': lista.filter(lida=False).count(),
         }
     )
 
@@ -4287,4 +4316,9 @@ def abrir_notificacao(request, notificacao_id):
     notificacao.lida = True
     notificacao.save(update_fields=['lida'])
 
+    # Avisos pendentes abrem a confirmação do jogo; avisos concluídos,
+    # que apontam para esta própria rota, abrem o histórico.
+    destino = notificacao.link or ''
+    if destino.startswith('/resultado-pendente/'):
+        return redirect(destino)
     return redirect('/meus-jogos/')

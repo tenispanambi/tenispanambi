@@ -227,6 +227,9 @@ path('backup/download/', baixar_backup, name='baixar_backup'),
 path('sistema/', views.painel_sistema, name='painel_sistema'),
 
 path('notificacoes/', views.notificacoes, name='notificacoes'),
+path('notificacoes/limpar/', views.limpar_notificacoes, name='limpar_notificacoes'),
+path('notificacoes/marcar-lidas/', views.marcar_notificacoes_lidas, name='marcar_notificacoes_lidas'),
+path('notificacoes/excluir/<int:notificacao_id>/', views.excluir_notificacao, name='excluir_notificacao'),
 
 path(
     'resultado-pendente/<int:jogo_id>/',

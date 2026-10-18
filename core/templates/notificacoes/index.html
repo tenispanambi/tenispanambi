@@ -105,6 +105,16 @@
         font-size:30px;
     }
 }
+
+.notificacoes-toolbar{display:flex;flex-wrap:wrap;gap:10px;margin:0 0 20px;}
+.notificacoes-toolbar form{margin:0;}
+.notificacoes-toolbar button,.notificacao-remover{border:0;border-radius:12px;padding:11px 16px;font-weight:800;cursor:pointer;background:#e2e8f0;color:#0b4d91;}
+.notificacoes-toolbar button.destrutivo,.notificacao-remover{background:#fee2e2;color:#991b1b;}
+.notificacao-card-topo{display:flex;justify-content:space-between;align-items:flex-start;gap:12px;}
+.notificacao-remover{white-space:nowrap;font-size:13px;}
+.notificacao-card.nao-lida{background:#eff6ff;}
+.notificacao-estado{display:inline-block;font-size:12px;color:#64748b;margin-bottom:10px;font-weight:700;}
+@media(max-width:700px){.notificacao-card-topo{flex-wrap:wrap;}.notificacao-remover{padding:9px 12px;}}
 </style>
 
 <div class="notificacoes-pagina">
@@ -112,14 +122,28 @@
     <div class="notificacoes-cabecalho">
         <h1>🔔 Notificações</h1>
         <p>
-            Resultados que precisam da sua atenção.
+            Acompanhe os resultados dos jogos e gerencie seus avisos.
         </p>
     </div>
+
+    {% if notificacoes %}
+    <div class="notificacoes-toolbar">
+        <form method="post" action="{% url 'marcar_notificacoes_lidas' %}">
+            {% csrf_token %}
+            <button type="submit">✓ Marcar todas como lidas</button>
+        </form>
+        <form method="post" action="{% url 'limpar_notificacoes' %}" onsubmit="return confirm('Deseja remover todas as suas notificações? Esta ação não poderá ser desfeita.');">
+            {% csrf_token %}
+            <button type="submit" class="destrutivo">✕ Limpar todas</button>
+        </form>
+    </div>
+    {% endif %}
 
     {% for n in notificacoes %}
 
         <div class="
             notificacao-card
+            {% if not n.lida %}nao-lida{% endif %}
             {% if 'confirmado' in n.titulo|lower %}
                 confirmada
             {% elif 'contestado' in n.titulo|lower %}
@@ -127,9 +151,14 @@
             {% endif %}
         ">
 
-            <div class="notificacao-titulo">
-                {{ n.titulo }}
+            <div class="notificacao-card-topo">
+                <div class="notificacao-titulo">{{ n.titulo }}</div>
+                <form method="post" action="{% url 'excluir_notificacao' n.id %}">
+                    {% csrf_token %}
+                    <button class="notificacao-remover" type="submit" title="Excluir esta notificação">✕ Excluir</button>
+                </form>
             </div>
+            <div class="notificacao-estado">{% if n.lida %}Lida{% else %}● Não lida{% endif %}</div>
 
             <div class="notificacao-mensagem">
                 {{ n.mensagem }}
@@ -140,7 +169,7 @@
             </div>
 
             {% if n.link %}
-                <a href="{{ n.link }}" class="notificacao-botao">
+                <a href="{% url 'abrir_notificacao' n.id %}" class="notificacao-botao">
 
                     {% if 'aguardando confirmação' in n.titulo|lower %}
                         Ver e responder
@@ -161,7 +190,7 @@
 
         <div class="sem-notificacoes">
             <div style="font-size:48px;margin-bottom:12px;">✅</div>
-            Você não possui notificações pendentes.
+            Você não possui notificações.
         </div>
 
     {% endfor %}
