@@ -60,14 +60,29 @@ def home(request):
         participantes = list(jogo.participantes.all())
         cards_jogos.append(dict(jogo=jogo, lado_a=[p for p in participantes if p.lado=='A'], lado_b=[p for p in participantes if p.lado=='B'], sets=sorted(jogo.sets.all(), key=lambda s:s.numero_set), vencedor=jogo.vencedor_lado()))
     modalidades = [('simples', 'Simples', ['SIMPLES', 'CHAMPIONSHIP_SIMPLES']), ('duplas', 'Duplas amistosos', ['AMISTOSO_DUPLAS']), ('champ', 'Championship', ['CHAMPIONSHIP_DUPLAS'])]
+    ano_home = request.GET.get('ano_atividade', '')
+    anos_atividade = sorted({d.year for d in confirmados.dates('data_jogo', 'year')}, reverse=True)
+    if ano_home not in {str(a) for a in anos_atividade}:
+        ano_home = ''
+    base_atividade = confirmados.filter(data_jogo__year=int(ano_home)) if ano_home else confirmados
+    jogadores = Jogador.objects.in_bulk()
     atividade = []
     for chave, titulo, tipos in modalidades:
-        linhas = list(ParticipanteJogo.objects.filter(jogo__status='CONFIRMADO', jogo__tipo_jogo__in=tipos).values('jogador_id', 'jogador__nome').annotate(jogos=Count('jogo_id', distinct=True), vitorias=Count('jogo_id', filter=Q(vencedor=True), distinct=True), derrotas=Count('jogo_id', filter=Q(vencedor=False), distinct=True)).order_by('-jogos', '-vitorias', 'jogador__nome', 'jogador_id')[:6])
-        atividade.append(dict(chave=chave, titulo=titulo, linhas=linhas))
-    jogadores = Jogador.objects.in_bulk({r['jogador_id'] for grupo in atividade for r in grupo['linhas']})
-    for grupo in atividade:
-        for r in grupo['linhas']:
+        linhas = list(ParticipanteJogo.objects.filter(jogo__in=base_atividade, jogo__tipo_jogo__in=tipos).values('jogador_id', 'jogador__nome').annotate(jogos=Count('jogo_id', distinct=True), vitorias=Count('jogo_id', filter=Q(vencedor=True), distinct=True), derrotas=Count('jogo_id', filter=Q(vencedor=False), distinct=True)))
+        por_id = {r['jogador_id']: r for r in linhas}
+        if chave == 'champ' and not ano_home:
+            for j in jogadores.values():
+                if not (j.jogos_historicos or j.vitorias_historicas or j.derrotas_historicas):
+                    continue
+                r = por_id.setdefault(j.pk, dict(jogador_id=j.pk, jogador__nome=j.nome, jogos=0, vitorias=0, derrotas=0))
+                r['jogos'] += j.jogos_historicos or 0
+                r['vitorias'] += j.vitorias_historicas or 0
+                r['derrotas'] += j.derrotas_historicas or 0
+        linhas = sorted(por_id.values(), key=lambda r: (-r['jogos'], -r['vitorias'], r['jogador__nome'].casefold(), r['jogador_id']))
+        for r in linhas:
             r['jogador'] = jogadores.get(r['jogador_id'])
+            r['aproveitamento'] = round(100 * r['vitorias'] / r['jogos'], 1) if r['jogos'] else 0
+        atividade.append(dict(chave=chave, titulo=titulo, linhas=linhas))
     campeoes = [(letra, CampeaoTorneio.objects.filter(categoria=letra).order_by('-edicao', '-data_final', '-id').first()) for letra in 'ABC']
     eventos = EventoCalendario.objects.filter(ativo=True, tipo_evento='TORNEIO', data_inicio__gte=timezone.localdate(), status__in=['EM_BREVE','INSCRICOES_ABERTAS','INSCRICOES_ENCERRADAS']).order_by('data_inicio','id')
     banners = BannerSite.objects.filter(ativo=True, pagina='HOME').exclude(Q(imagem_desktop__isnull=True)|Q(imagem_desktop='')).order_by('ordem','-criado_em')
@@ -91,7 +106,7 @@ def home(request):
     regulares = jogos_champ.filter(rodada__gt=0).filter(Q(fase__isnull=True) | Q(fase=''))
     rodada_card = regulares.aggregate(n=Max('rodada'))['n']
     cards_home = dict(placar=f'{comum[0][0]}x{comum[0][1]}' if comum else '—', frequencia=comum[1] if comum else 0, champ=champ, ativo=bool(champ_ativo), rodada=rodada_card, jogos_rodada=regulares.filter(rodada=rodada_card).count() if rodada_card else 0, jogos_champ=jogos_champ.count())
-    return render(request, 'core/index.html', dict(cards_home=cards_home, torneio_ativo=torneio_ativo, total_jogadores=Jogador.objects.count(), total_jogos_geral=confirmados.count(), total_duplas_geral=confirmados.filter(tipo_jogo__in=['AMISTOSO_DUPLAS','CHAMPIONSHIP_DUPLAS']).count(), total_encerrados=oficiais.filter(status='ENCERRADO').count(), total_jogos=confirmados.filter(torneio=torneio_ativo).count() if torneio_ativo else 0, ultima_rodada_geral=confirmados.filter(torneio=torneio_ativo).aggregate(n=Max('rodada'))['n'] if torneio_ativo else None, cards_jogos=cards_jogos, banners_home=banners, encerrados=encerrados, eventos_home=eventos, atividade=atividade, campeoes=campeoes, rankings=rankings))
+    return render(request, 'core/index.html', dict(ano_atividade=ano_home, anos_atividade=anos_atividade, cards_home=cards_home, torneio_ativo=torneio_ativo, total_jogadores=Jogador.objects.count(), total_jogos_geral=confirmados.count(), total_duplas_geral=confirmados.filter(tipo_jogo__in=['AMISTOSO_DUPLAS','CHAMPIONSHIP_DUPLAS']).count(), total_encerrados=oficiais.filter(status='ENCERRADO').count(), total_jogos=confirmados.filter(torneio=torneio_ativo).count() if torneio_ativo else 0, ultima_rodada_geral=confirmados.filter(torneio=torneio_ativo).aggregate(n=Max('rodada'))['n'] if torneio_ativo else None, cards_jogos=cards_jogos, banners_home=banners, encerrados=encerrados, eventos_home=eventos, atividade=atividade, campeoes=campeoes, rankings=rankings))
 
 
 def cadastro(request):
