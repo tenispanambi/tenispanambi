@@ -982,6 +982,8 @@ class EventoCalendario(models.Model):
 
     data_inicio = models.DateField()
 
+    hora_inicio = models.TimeField(blank=True, null=True, help_text="Horário de início. Se vazio, será considerado 00:00.")
+
     data_fim = models.DateField(
         blank=True,
         null=True

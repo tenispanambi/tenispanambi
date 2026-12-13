@@ -516,6 +516,7 @@ class EventoCalendarioAdmin(admin.ModelAdmin):
         'nome',
         'tipo_evento',
         'data_inicio',
+        'hora_inicio',
         'data_fim',
         'status',
         'ativo',
@@ -571,6 +572,7 @@ class EventoCalendarioAdmin(admin.ModelAdmin):
                     'data_abertura_inscricoes',
                     'data_fechamento_inscricoes',
                     'data_inicio',
+                    'hora_inicio',
                     'data_fim',
                 )
             }

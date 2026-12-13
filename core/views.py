@@ -84,7 +84,17 @@ def home(request):
             r['aproveitamento'] = round(100 * r['vitorias'] / r['jogos'], 1) if r['jogos'] else 0
         atividade.append(dict(chave=chave, titulo=titulo, linhas=linhas))
     campeoes = [(letra, CampeaoTorneio.objects.filter(categoria=letra).order_by('-edicao', '-data_final', '-id').first()) for letra in 'ABC']
-    eventos = EventoCalendario.objects.filter(ativo=True, tipo_evento='TORNEIO', data_inicio__gte=timezone.localdate(), status__in=['EM_BREVE','INSCRICOES_ABERTAS','INSCRICOES_ENCERRADAS']).order_by('data_inicio','id')
+    from datetime import time
+    from zoneinfo import ZoneInfo
+    fuso_eventos = ZoneInfo('America/Sao_Paulo')
+    agora = timezone.now()
+    candidatos = EventoCalendario.objects.filter(ativo=True, destaque=True, data_inicio__gte=agora.astimezone(fuso_eventos).date(), status__in=['EM_BREVE','INSCRICOES_ABERTAS','INSCRICOES_ENCERRADAS']).order_by('data_inicio','id')
+    eventos = []
+    for evento in candidatos:
+        inicio = datetime.combine(evento.data_inicio, evento.hora_inicio or time.min, tzinfo=fuso_eventos)
+        if inicio > agora:
+            evento.inicio_iso = inicio.isoformat()
+            eventos.append(evento)
     banners = BannerSite.objects.filter(ativo=True, pagina='HOME').exclude(Q(imagem_desktop__isnull=True)|Q(imagem_desktop='')).order_by('ordem','-criado_em')
     rankings = []
     if torneio_ativo:
