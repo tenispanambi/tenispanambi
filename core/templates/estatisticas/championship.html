@@ -20,14 +20,19 @@
 </style>
 
 <style>
-/* Conquistas compactas: uma linha sempre que houver espaço. */
-.tp-cd .cd-achievements{display:flex;align-items:center;justify-content:center;flex-wrap:wrap;gap:5px}
-.tp-cd .cd-achievements .cd-cat{display:inline-flex;align-items:center;justify-content:center;min-width:44px;padding:5px 8px;font-size:12px;line-height:1.15;border-radius:7px;font-weight:800}
-.tp-cd .cd-achievements .cd-cat-A{border:1px solid #f0dfaf}
-.tp-cd .cd-achievements .cd-cat-B{border:1px solid #c8def8}
-.tp-cd .cd-achievements .cd-cat-C{border:1px solid #c8e8ce}
-.tp-cd .cd-achievements .cd-cat-unknown{border:1px solid #d9e4e8}
-@media(max-width:720px){.tp-cd td.cd-achievements-cell{grid-column:span 2}.tp-cd .cd-achievements{justify-content:flex-start;gap:4px}.tp-cd .cd-achievements .cd-cat{font-size:11px;min-width:37px;padding:4px 6px}}
+/* Conquistas: apenas números coloridos na tabela. */
+.tp-cd .cd-achievements{display:flex;align-items:center;justify-content:center;flex-wrap:wrap;gap:6px}
+.tp-cd .cd-achievements .cd-cat,.tp-cd .cd-legend .cd-cat{display:inline-flex;align-items:center;justify-content:center;min-width:30px;height:30px;padding:0 7px;line-height:1;border-radius:8px;font-size:17px;font-weight:900;font-variant-numeric:tabular-nums}
+.tp-cd .cd-achievements .cd-cat-A,.tp-cd .cd-legend .cd-cat-A{color:#95620c;background:#fbf1d9}
+.tp-cd .cd-achievements .cd-cat-B,.tp-cd .cd-legend .cd-cat-B{color:#1859ab;background:#e6efff}
+.tp-cd .cd-achievements .cd-cat-C,.tp-cd .cd-legend .cd-cat-C{color:#16713f;background:#e3f5e9}
+.tp-cd .cd-achievements .cd-cat-unknown,.tp-cd .cd-legend .cd-cat-unknown{color:#52636f;background:#e9eef1}
+.tp-cd .cd-legend{gap:9px 16px;margin:0 0 14px;padding:10px 12px;background:#f7fafb;border:1px solid #e5edef;border-radius:10px;font-size:12px}
+.tp-cd .cd-legend strong{font-weight:800;color:var(--navy)}
+.tp-cd .cd-legend-item{display:inline-flex;align-items:center;gap:6px;white-space:nowrap;font-weight:700}
+.tp-cd .cd-legend .cd-cat{min-width:24px;height:24px;padding:0 5px;font-size:13px;border-radius:6px}
+.tp-cd .cd-sr{position:absolute;width:1px;height:1px;padding:0;margin:-1px;overflow:hidden;clip:rect(0,0,0,0);white-space:nowrap;border:0}
+@media(max-width:720px){.tp-cd td.cd-achievements-cell{grid-column:span 2}.tp-cd .cd-achievements{justify-content:flex-start;gap:4px}.tp-cd .cd-achievements .cd-cat{min-width:27px;height:28px;font-size:16px}.tp-cd .cd-legend strong{flex-basis:100%}.tp-cd .cd-legend{gap:8px 12px;padding:10px}}
 </style>
 <main class="tp-cd">
 <section class="cd-hero">
@@ -62,7 +67,7 @@
 <div class="cd-heading"><h2><i class="fa-solid fa-ranking-star" aria-hidden="true"></i> Ranking histórico dos atletas</h2><small data-cd-count aria-live="polite">{{ total_jogadores }} atletas</small></div>
 <div class="cd-toolbar"><div class="cd-field cd-search"><label for="cd-search">Pesquisar atleta</label><input id="cd-search" type="search" placeholder="Digite o nome do jogador"></div>
 <div class="cd-field"><label for="cd-sort">Ordenar por</label><select id="cd-sort"><option value="rank">Classificação histórica (títulos)</option><option value="jogos">Jogos disputados</option><option value="vitorias">Vitórias</option><option value="aprov">Aproveitamento (mín. 50 jogos)</option><option value="vices">Vice-campeonatos</option><option value="semis">Semifinais</option></select></div></div>
-<div class="cd-legend"><span>Conquistas por categoria:</span><span class="cd-cat cd-cat-A">A</span><span class="cd-cat cd-cat-B">B</span><span class="cd-cat cd-cat-C">C</span><span class="cd-cat cd-cat-unknown">? Sem categoria identificada</span></div><div class="cd-wrap"><table aria-label="Estatísticas históricas do Championship Duplas"><thead><tr><th>#</th><th>Atleta</th><th>J</th><th>V</th><th>D</th><th>Aprov.</th><th>Títulos</th><th>Vices</th><th>Semis</th><th>Perfil</th></tr></thead><tbody data-cd-rows>
+<div class="cd-legend" aria-label="Legenda das conquistas por categoria"><strong>Categoria das conquistas</strong><span class="cd-legend-item"><span class="cd-cat cd-cat-A">A</span> Categoria A</span><span class="cd-legend-item"><span class="cd-cat cd-cat-B">B</span> Categoria B</span><span class="cd-legend-item"><span class="cd-cat cd-cat-C">C</span> Categoria C</span><span class="cd-legend-item"><span class="cd-cat cd-cat-unknown">?</span> Não identificada</span></div><div class="cd-wrap"><table aria-label="Estatísticas históricas do Championship Duplas"><thead><tr><th>#</th><th>Atleta</th><th>J</th><th>V</th><th>D</th><th>Aprov.</th><th>Títulos</th><th>Vices</th><th>Semis</th><th>Perfil</th></tr></thead><tbody data-cd-rows>
 {% for r in estatisticas %}
 {% url 'perfil_atleta_publico' r.jogador.pk as perfil_url %}
 <tr data-rank="{{ forloop.counter|unlocalize }}" data-name="{{ r.jogador.nome }}" data-jogos="{{ r.jogos|unlocalize }}" data-vitorias="{{ r.vitorias|unlocalize }}" data-aprov="{{ r.aproveitamento|unlocalize }}" data-vices="{{ r.vices|unlocalize }}" data-semis="{{ r.semifinais|unlocalize }}">
@@ -70,12 +75,12 @@
 <td class="cd-name">{% if perfil_url and r.jogos > 0 or perfil_url and r.titulos > 0 or perfil_url and r.vices > 0 %}<a class="cd-player" href="{{ perfil_url }}#champ">{% else %}<div class="cd-player">{% endif %}{% if r.jogador.foto %}<img class="cd-photo" src="{{ r.jogador.foto.url }}" loading="lazy" alt="">{% else %}<span class="cd-photo" aria-hidden="true"><i class="fa-solid fa-user"></i></span>{% endif %}<span>{{ r.jogador.nome }}</span>{% if perfil_url and r.jogos > 0 or perfil_url and r.titulos > 0 or perfil_url and r.vices > 0 %}</a>{% else %}</div>{% endif %}</td>
 <td data-label="Jogos" class="cd-strong">{{ r.jogos }}</td><td data-label="Vitórias" class="cd-win">{{ r.vitorias }}</td><td data-label="Derrotas" class="cd-loss">{{ r.derrotas }}</td>
 <td data-label="Aprov."><div class="cd-performance">{{ r.aproveitamento|floatformat:1 }}%<div class="cd-bar" aria-hidden="true"><span class="{% if r.aproveitamento >= 70 %}excelente{% elif r.aproveitamento >= 60 %}bom{% elif r.aproveitamento >= 50 %}medio{% elif r.aproveitamento >= 40 %}baixo{% else %}critico{% endif %}" style="width:{% widthratio r.vitorias r.jogos 100 %}%"></span></div></div></td>
-<td data-label="Títulos" class="cd-achievements-cell">{% if r.titulos %}<div class="cd-achievements" role="group" title="Total: {{ r.titulos }} títulos" aria-label="Total: {{ r.titulos }} títulos">{% for c in r.conquistas.categorias %}{% if c.titulos %}<span class="cd-cat cd-cat-{{ c.categoria }}" title="Títulos da categoria {{ c.categoria }}">{{ c.categoria }} · {{ c.titulos }}</span>{% endif %}{% endfor %}{% if r.conquistas.sem_categoria_titulos %}<span class="cd-cat cd-cat-unknown" title="Títulos antigos sem categoria identificada">? · {{ r.conquistas.sem_categoria_titulos }}</span>{% endif %}</div>{% else %}<span class="cd-zero" aria-label="Nenhum">—</span>{% endif %}</td><td data-label="Vices" class="cd-achievements-cell">{% if r.vices %}<div class="cd-achievements" role="group" title="Total: {{ r.vices }} vice-campeonatos" aria-label="Total: {{ r.vices }} vice-campeonatos">{% for c in r.conquistas.categorias %}{% if c.vices %}<span class="cd-cat cd-cat-{{ c.categoria }}" title="Vices da categoria {{ c.categoria }}">{{ c.categoria }} · {{ c.vices }}</span>{% endif %}{% endfor %}{% if r.conquistas.sem_categoria_vices %}<span class="cd-cat cd-cat-unknown" title="Vices antigos sem categoria identificada">? · {{ r.conquistas.sem_categoria_vices }}</span>{% endif %}</div>{% else %}<span class="cd-zero" aria-label="Nenhum">—</span>{% endif %}</td><td data-label="Semis">{{ r.semifinais }}</td>
+<td data-label="Títulos" class="cd-achievements-cell">{% if r.titulos %}<div class="cd-achievements" role="group" title="Total: {{ r.titulos }} títulos" aria-label="Total: {{ r.titulos }} títulos">{% for c in r.conquistas.categorias %}{% if c.titulos %}<span class="cd-cat cd-cat-{{ c.categoria }}" title="Títulos da categoria {{ c.categoria }}"><span class="cd-sr">Categoria {{ c.categoria }}: </span>{{ c.titulos }}</span>{% endif %}{% endfor %}{% if r.conquistas.sem_categoria_titulos %}<span class="cd-cat cd-cat-unknown" title="Títulos antigos sem categoria identificada"><span class="cd-sr">Categoria não identificada: </span>{{ r.conquistas.sem_categoria_titulos }}</span>{% endif %}</div>{% else %}<span class="cd-zero" aria-label="Nenhum">—</span>{% endif %}</td><td data-label="Vices" class="cd-achievements-cell">{% if r.vices %}<div class="cd-achievements" role="group" title="Total: {{ r.vices }} vice-campeonatos" aria-label="Total: {{ r.vices }} vice-campeonatos">{% for c in r.conquistas.categorias %}{% if c.vices %}<span class="cd-cat cd-cat-{{ c.categoria }}" title="Vices da categoria {{ c.categoria }}"><span class="cd-sr">Categoria {{ c.categoria }}: </span>{{ c.vices }}</span>{% endif %}{% endfor %}{% if r.conquistas.sem_categoria_vices %}<span class="cd-cat cd-cat-unknown" title="Vices antigos sem categoria identificada"><span class="cd-sr">Categoria não identificada: </span>{{ r.conquistas.sem_categoria_vices }}</span>{% endif %}</div>{% else %}<span class="cd-zero" aria-label="Nenhum">—</span>{% endif %}</td><td data-label="Semis">{{ r.semifinais }}</td>
 <td class="cd-action">{% if perfil_url and r.jogos > 0 or perfil_url and r.titulos > 0 or perfil_url and r.vices > 0 %}<a class="cd-history" href="{{ perfil_url }}#champ">Ver jogos →</a>{% else %}<span class="cd-zero">—</span>{% endif %}</td></tr>
 {% endfor %}
 </tbody></table></div>
 <p class="cd-empty" data-cd-empty {% if estatisticas %}hidden{% endif %}>Nenhum atleta encontrado.</p>
-<p class="cd-note">J: jogos · V: vitórias · D: derrotas. Os totais preservam a base histórica e somam as novas conquistas do mural. O símbolo ? indica conquistas antigas ainda sem categoria identificada. No perfil público, os confrontos detalhados correspondem às partidas cadastradas no sistema.</p>
+<p class="cd-note">J: jogos · V: vitórias · D: derrotas. Os totais preservam a base histórica e somam as novas conquistas do mural. Os números cinza na tabela e o símbolo ? nos destaques indicam conquistas antigas ainda sem categoria identificada. No perfil público, os confrontos detalhados correspondem às partidas cadastradas no sistema.</p>
 </section>
 </main>
 <script>
