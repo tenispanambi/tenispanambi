@@ -3139,157 +3139,57 @@ def estatisticas_championship(request):
     
 
 def estatisticas_simples(request):
+    # Mantém as mesmas regras da página original: apenas simples amistosos confirmados.
+    base = Jogo.objects.filter(status='CONFIRMADO', tipo_jogo='SIMPLES')
+    anos = sorted({d.year for d in base.dates('data_jogo', 'year')}, reverse=True)
+    ano = next((a for a in anos if str(a) == request.GET.get('ano', '')), None)
+    if ano is not None:
+        base = base.filter(data_jogo__year=ano)
 
-    participacoes = ParticipanteJogo.objects.filter(
-        jogo__status='CONFIRMADO',
-        jogo__tipo_jogo='SIMPLES'
-    ).select_related(
-        'jogador',
-        'jogo'
-    ).prefetch_related(
-        'jogo__sets'
-    )
-
-    jogadores_ids = participacoes.values_list(
-        'jogador_id',
-        flat=True
-    ).distinct()
-
+    participacoes = ParticipanteJogo.objects.filter(jogo__in=base)
     jogadores = Jogador.objects.filter(
-        id__in=jogadores_ids
-    ).exclude(
-        usuario__is_staff=True
-    ).exclude(
-        usuario__is_superuser=True
-    ).order_by('nome')
+        id__in=participacoes.order_by().values('jogador_id')
+    ).exclude(usuario__is_staff=True).exclude(usuario__is_superuser=True).order_by('nome')
 
-    estatisticas = []
+    por_id = {
+        j.pk: dict(jogador=j, jogos=0, vitorias=0, derrotas=0,
+                   aproveitamento=0, sets_vencidos=0, sets_perdidos=0,
+                   games_feitos=0, games_sofridos=0, saldo_games=0)
+        for j in jogadores
+    }
+    # Prefetch único dos sets, em vez de novas consultas para cada atleta.
+    for p in participacoes.filter(jogador_id__in=por_id).select_related('jogo').prefetch_related('jogo__sets'):
+        r = por_id[p.jogador_id]
+        r['jogos'] += 1
+        r['vitorias'] += int(p.vencedor)
+        for s in p.jogo.sets.all():
+            a, b = (s.games_lado_a, s.games_lado_b) if p.lado == 'A' else (s.games_lado_b, s.games_lado_a)
+            r['games_feitos'] += a
+            r['games_sofridos'] += b
+            r['sets_vencidos'] += int(a > b)
+            r['sets_perdidos'] += int(b > a)
+    estatisticas = list(por_id.values())
+    for r in estatisticas:
+        r['derrotas'] = r['jogos'] - r['vitorias']
+        r['aproveitamento'] = round(r['vitorias'] / r['jogos'] * 100, 1) if r['jogos'] else 0
+        r['aprov_ordem'] = round(r['aproveitamento'] * 10)
+        r['saldo_games'] = r['games_feitos'] - r['games_sofridos']
+        r['cor_aprov'] = ('excelente' if r['aproveitamento'] >= 70 else
+                         'bom' if r['aproveitamento'] >= 60 else
+                         'medio' if r['aproveitamento'] >= 50 else
+                         'baixo' if r['aproveitamento'] >= 40 else 'critico')
 
-    for jogador in jogadores:
-
-        participacoes_jogador = participacoes.filter(
-            jogador=jogador
-        )
-
-        jogos = participacoes_jogador.count()
-        vitorias = participacoes_jogador.filter(
-            vencedor=True
-        ).count()
-        derrotas = jogos - vitorias
-
-        aproveitamento = 0
-
-        if jogos > 0:
-            aproveitamento = round(
-                (vitorias / jogos) * 100,
-                1
-            )
-
-        sets_vencidos = 0
-        sets_perdidos = 0
-        games_feitos = 0
-        games_sofridos = 0
-
-        for participacao in participacoes_jogador:
-
-            jogo = participacao.jogo
-
-            for set_jogo in jogo.sets.all():
-
-                if participacao.lado == 'A':
-                    games_jogador = set_jogo.games_lado_a
-                    games_adversario = set_jogo.games_lado_b
-                else:
-                    games_jogador = set_jogo.games_lado_b
-                    games_adversario = set_jogo.games_lado_a
-
-                games_feitos += games_jogador
-                games_sofridos += games_adversario
-
-                if games_jogador > games_adversario:
-                    sets_vencidos += 1
-                elif games_adversario > games_jogador:
-                    sets_perdidos += 1
-
-        saldo_games = games_feitos - games_sofridos
-
-        estatisticas.append({
-            'jogador': jogador,
-            'jogos': jogos,
-            'vitorias': vitorias,
-            'derrotas': derrotas,
-            'aproveitamento': aproveitamento,
-            'sets_vencidos': sets_vencidos,
-            'sets_perdidos': sets_perdidos,
-            'games_feitos': games_feitos,
-            'games_sofridos': games_sofridos,
-            'saldo_games': saldo_games,
-        })
-
-    estatisticas = sorted(
-        estatisticas,
-        key=lambda item: (
-            item['vitorias'],
-            item['aproveitamento'],
-            item['saldo_games'],
-            item['jogos'],
-            item['jogador'].nome
-        ),
-        reverse=True
-    )
-
-    total_jogadores = len(estatisticas)
-
-    total_jogos = Jogo.objects.filter(
-        status='CONFIRMADO',
-        tipo_jogo='SIMPLES'
-    ).count()
-
-    mais_vitorias = None
-
-    if estatisticas:
-        mais_vitorias = sorted(
-            estatisticas,
-            key=lambda item: (
-                item['vitorias'],
-                item['aproveitamento'],
-                item['jogos']
-            ),
-            reverse=True
-        )[0]
-
-    # Para evitar que 1 vitória em 1 jogo seja considerada o melhor
-    # aproveitamento histórico, exigimos pelo menos 5 jogos.
-    jogadores_minimo_5 = [
-        item for item in estatisticas
-        if item['jogos'] >= 5
-    ]
-
-    melhor_aproveitamento = None
-
-    if jogadores_minimo_5:
-        melhor_aproveitamento = sorted(
-            jogadores_minimo_5,
-            key=lambda item: (
-                item['aproveitamento'],
-                item['vitorias'],
-                item['saldo_games'],
-                item['jogos']
-            ),
-            reverse=True
-        )[0]
-
-    return render(
-        request,
-        'estatisticas/simples.html',
-        {
-            'estatisticas': estatisticas,
-            'total_jogadores': total_jogadores,
-            'total_jogos': total_jogos,
-            'mais_vitorias': mais_vitorias,
-            'melhor_aproveitamento': melhor_aproveitamento,
-        }
-    )
+    estatisticas.sort(key=lambda r: (r['vitorias'], r['aproveitamento'],
+                     r['saldo_games'], r['jogos'], r['jogador'].nome), reverse=True)
+    mais_vitorias = max(estatisticas, key=lambda r: (r['vitorias'], r['aproveitamento'], r['jogos']), default=None)
+    melhor_aproveitamento = max((r for r in estatisticas if r['jogos'] >= 5),
+        key=lambda r: (r['aproveitamento'], r['vitorias'], r['saldo_games'], r['jogos']), default=None)
+    return render(request, 'estatisticas/simples.html', {
+        'estatisticas': estatisticas, 'total_jogadores': len(estatisticas),
+        'total_jogos': base.count(), 'mais_vitorias': mais_vitorias,
+        'melhor_aproveitamento': melhor_aproveitamento, 'anos': anos,
+        'ano_selecionado': ano, 'destaques': estatisticas[:3],
+    })
 
 
 def historico_simples_jogador(request, jogador_id):

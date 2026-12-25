@@ -1,466 +1,99 @@
 {% extends 'base/base.html' %}
-
+{% load l10n %}
 {% block content %}
-
 <style>
-.stats-page{
-    max-width:1350px;
-    margin:0 auto;
-    padding:25px;
-}
-
-.stats-hero{
-    background:
-        radial-gradient(circle at 90% 15%, rgba(163,230,53,.30), transparent 20%),
-        linear-gradient(135deg,#020617,#06345d,#064e3b);
-    color:white;
-    border-radius:34px;
-    padding:45px;
-    margin-bottom:28px;
-    box-shadow:0 18px 45px rgba(0,0,0,.25);
-    position:relative;
-    overflow:hidden;
-}
-
-.stats-hero::after{
-    content:"🎾";
-    position:absolute;
-    right:40px;
-    top:18px;
-    font-size:135px;
-    opacity:.14;
-    transform:rotate(-18deg);
-}
-
-.stats-hero h1{
-    font-size:48px;
-    margin:0;
-    font-weight:1000;
-    text-transform:uppercase;
-    position:relative;
-    z-index:2;
-}
-
-.stats-hero h1 span{
-    color:#a3e635;
-}
-
-.stats-hero p{
-    font-size:18px;
-    opacity:.9;
-    margin-top:10px;
-    position:relative;
-    z-index:2;
-}
-
-.cards-resumo{
-    display:grid;
-    grid-template-columns:repeat(auto-fit,minmax(220px,1fr));
-    gap:18px;
-    margin-bottom:25px;
-}
-
-.card-resumo{
-    background:white;
-    border-radius:22px;
-    padding:24px;
-    box-shadow:0 10px 28px rgba(0,0,0,.10);
-    text-align:center;
-}
-
-.card-numero{
-    font-size:36px;
-    font-weight:1000;
-    color:#0b4d91;
-}
-
-.card-label{
-    color:#475569;
-    font-weight:800;
-    margin-top:6px;
-    line-height:1.4;
-}
-
-.card-destaque{
-    color:#16a34a;
-}
-
-.filtro-box{
-    background:white;
-    padding:20px;
-    border-radius:20px;
-    margin-bottom:25px;
-    box-shadow:0 10px 28px rgba(0,0,0,.10);
-}
-
-.filtro-input{
-    width:100%;
-    box-sizing:border-box;
-    padding:16px 20px;
-    border:2px solid #e5e7eb;
-    border-radius:16px;
-    font-size:17px;
-    transition:.3s;
-}
-
-.filtro-input:focus{
-    outline:none;
-    border-color:#16a34a;
-    box-shadow:0 0 0 4px rgba(22,163,74,.12);
-}
-
-.tabela-card{
-    background:white;
-    border-radius:28px;
-    overflow:hidden;
-    box-shadow:0 14px 36px rgba(0,0,0,.12);
-}
-
-.tabela-header{
-    background:#073763;
-    color:white;
-    padding:22px 26px;
-    font-size:24px;
-    font-weight:1000;
-    text-transform:uppercase;
-}
-
-.tabela-scroll{
-    overflow-x:auto;
-}
-
-table{
-    width:100%;
-    border-collapse:collapse;
-    min-width:980px;
-}
-
-th{
-    background:#111827;
-    color:white;
-    padding:15px 10px;
-    text-align:center;
-    font-size:13px;
-    text-transform:uppercase;
-    white-space:nowrap;
-}
-
-td{
-    padding:15px 10px;
-    border-bottom:1px solid #e5e7eb;
-    text-align:center;
-    font-weight:800;
-    color:#0f172a;
-}
-
-tbody tr:hover{
-    background:#f8fafc;
-}
-
-td.nome{
-    text-align:left;
-    font-size:17px;
-    min-width:190px;
-}
-
-.posicao{
-    font-size:22px;
-}
-
-
-.jogador-link{
-    display:inline-flex;
-    align-items:center;
-    gap:7px;
-    color:#0b4d91;
-    text-decoration:none;
-    font-weight:1000;
-    transition:.2s;
-}
-
-.jogador-link:hover{
-    color:#16a34a;
-    transform:translateX(2px);
-}
-
-.jogador-link-seta{
-    font-size:18px;
-    opacity:.75;
-}
-
-.aproveitamento-bar{
-    background:#e5e7eb;
-    border-radius:999px;
-    height:10px;
-    overflow:hidden;
-    margin-top:6px;
-    min-width:85px;
-}
-
-.aproveitamento-fill{
-    background:linear-gradient(90deg,#16a34a,#a3e635);
-    height:100%;
-}
-
-.percentual{
-    font-weight:1000;
-    color:#15803d;
-}
-
-.saldo-positivo{
-    color:#16a34a;
-    font-weight:1000;
-}
-
-.saldo-negativo{
-    color:#dc2626;
-    font-weight:1000;
-}
-
-.saldo-zero{
-    color:#64748b;
-    font-weight:1000;
-}
-
-.legenda{
-    margin-top:15px;
-    color:#64748b;
-    font-size:13px;
-    padding:0 5px;
-}
-
-@media(max-width:800px){
-    .stats-page{
-        padding:12px;
-    }
-
-    .stats-hero{
-        padding:30px 22px;
-        border-radius:26px;
-    }
-
-    .stats-hero h1{
-        font-size:34px;
-    }
-
-    .stats-hero::after{
-        font-size:95px;
-        right:15px;
-    }
-
-    .tabela-header{
-        font-size:19px;
-        padding:18px;
-    }
-
-    .card-numero{
-        font-size:31px;
-    }
-}
+.tp-singles{--navy:#082737;--lime:#d3fa25;--muted:#59717d;--line:#e0e9eb;max-width:1480px;margin:0 auto 35px;font-family:Arial,Helvetica,sans-serif;color:var(--navy)}
+.tp-singles *{box-sizing:border-box}.tp-singles a{text-decoration:none;color:inherit}.tp-singles h1,.tp-singles h2,.tp-singles h3{margin:0}.tp-singles .ts-hero{position:relative;isolation:isolate;background:radial-gradient(ellipse at 100% 0%,#28685e 0,transparent 60%),linear-gradient(115deg,#061b2b,#103f49);overflow:hidden;color:white;border-radius:20px;padding:clamp(20px,4vw,40px);margin-bottom:24px;box-shadow:0 12px 35px #08273716}
+.tp-singles .ts-hero:before{content:'';position:absolute;inset:-35% -10% -80% 62%;border:2px solid #d3fa2525;transform:rotate(-25deg);background:linear-gradient(90deg,transparent 49.5%,#d3fa2525 49.5%,#d3fa2525 50.5%,transparent 50.5%);z-index:-1}
+.tp-singles .ts-eyebrow{font-size:11px;letter-spacing:2px;color:var(--lime);font-weight:800;margin-bottom:9px}.tp-singles h1{font-size:clamp(28px,4vw,48px);letter-spacing:-1.6px;line-height:1.1;color:white}.tp-singles .ts-description{font-size:14px;color:#c2d7dd;margin:10px 0 24px}
+.tp-singles .ts-kpis{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:10px}.tp-singles .ts-kpi{background:#ffffff0e;border:1px solid #ffffff20;border-radius:12px;padding:16px;min-width:0}.tp-singles .ts-kpi i{color:var(--lime);font-size:19px}.tp-singles .ts-kpi strong{display:block;font-size:clamp(25px,3vw,39px);margin:8px 0 4px;letter-spacing:-1px;color:white;line-height:1.1}.tp-singles .ts-kpi small{color:#d4e5e8;font-size:12px;display:block}.tp-singles .ts-kpi em{font-style:normal;color:#b6d1d6;display:block;font-size:11px;margin-top:6px;overflow-wrap:anywhere}.tp-singles .ts-kpi a:hover{text-decoration:underline}
+.tp-singles .ts-heading{display:flex;justify-content:space-between;gap:10px;align-items:center;margin:0 0 13px}.tp-singles .ts-heading h2{font-size:22px;letter-spacing:-.5px}.tp-singles .ts-heading i{color:#40805a;margin-right:5px}
+.tp-singles .ts-spotlights{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:12px;margin-bottom:24px}.tp-singles .ts-spot{background:linear-gradient(135deg,#103748,#082737);border-radius:15px;padding:16px;min-width:0;color:white;border:1px solid #26515f}.tp-singles .ts-spot .ts-tag{font-size:10px;font-weight:800;letter-spacing:.7px;color:#d2e5ea;display:block;margin-bottom:12px}.tp-singles .ts-spot.gold .ts-tag,.tp-singles .ts-spot.gold .ts-val{color:#f4d478}.tp-singles .ts-spot.efficiency .ts-tag,.tp-singles .ts-spot.efficiency .ts-val{color:var(--lime)}
+.tp-singles .ts-spot-person{display:flex;align-items:center;gap:12px;min-width:0}.tp-singles .ts-spot-person>div{min-width:0}.tp-singles .ts-spot-person b{font-size:14px;display:block;color:#fff;overflow-wrap:anywhere}.tp-singles .ts-val{font-size:33px;font-weight:900;display:block;line-height:1.15;margin-top:4px}.tp-singles .ts-spot p{font-size:11px;color:#c2d7dd;margin:12px 0 0}.tp-singles .ts-photo{width:44px;height:44px;object-fit:cover;border-radius:9px;display:grid;place-items:center;flex-shrink:0;background:#e3edef;color:#627f89}.tp-singles .ts-spot .ts-photo{width:58px;height:66px;border-radius:10px;background:#ffffff18;color:#c3d5da}
+.tp-singles .ts-board{border:1px solid var(--line);background:#fff;border-radius:18px;padding:20px;box-shadow:0 7px 23px #08273709}.tp-singles .ts-toolbar{display:flex;align-items:end;gap:12px;flex-wrap:wrap;margin:12px 0 18px}.tp-singles .ts-field{display:flex;flex-direction:column;gap:5px;flex:1;min-width:150px}.tp-singles .ts-field label{font-size:11px;font-weight:800;color:var(--muted)}.tp-singles input,.tp-singles select,.tp-singles button{font:inherit;border:1px solid #d0dfe2;background:white;color:var(--navy);padding:10px;border-radius:8px;min-width:0;width:100%;font-size:13px}.tp-singles .ts-period{display:flex;gap:5px;align-items:end}.tp-singles .ts-period button{width:auto;background:var(--navy);color:white;cursor:pointer;font-weight:bold}.tp-singles .ts-search{flex:2}.tp-singles :focus-visible{outline:3px solid #407953;outline-offset:2px}
+.tp-singles .ts-wrap{overflow-x:auto}.tp-singles table{border-collapse:collapse;width:100%;font-size:13px;white-space:nowrap}.tp-singles th{background:#eef3f4;color:#536e79;font-size:10px;text-transform:uppercase;letter-spacing:.45px;padding:12px 8px;text-align:center}.tp-singles th:nth-child(2){text-align:left}.tp-singles td{border-bottom:1px solid #edf1f3;padding:11px 8px;text-align:center;font-variant-numeric:tabular-nums}.tp-singles tr:hover td{background:#f5f9f9}.tp-singles td:nth-child(2){text-align:left}.tp-singles .ts-player{display:flex;gap:9px;align-items:center;font-weight:700;white-space:normal;min-width:145px}.tp-singles .ts-player:hover{color:#227147}.tp-singles .ts-rank{font-weight:800;font-size:14px}.tp-singles .ts-ranked-1{color:#b68716}.tp-singles .ts-ranked-2{color:#73848b}.tp-singles .ts-ranked-3{color:#a16a41}.tp-singles .ts-win{color:#237d48;font-weight:800}.tp-singles .ts-loss{color:#ba3b44;font-weight:800}.tp-singles .ts-strong{font-weight:800}.tp-singles .ts-bar{background:#e4ecee;height:7px;border-radius:6px;overflow:hidden;margin-top:5px}.tp-singles .ts-bar span{display:block;height:100%;border-radius:6px;background:#9cb240}.tp-singles .ts-bar .excelente{background:#278b51}.tp-singles .ts-bar .bom{background:#86b52e}.tp-singles .ts-bar .medio{background:#e0ab29}.tp-singles .ts-bar .baixo{background:#e58835}.tp-singles .ts-bar .critico{background:#c94a53}.tp-singles .ts-performance{min-width:86px;text-align:left;font-weight:800}.tp-singles .ts-history{font-size:11px;padding:7px 9px;border-radius:7px;background:#eaf1f2;font-weight:700;display:inline-block}.tp-singles .ts-history:hover{background:#d3fa25}.tp-singles .ts-hidden[hidden],.tp-singles tr[hidden]{display:none!important}.tp-singles .ts-empty{color:var(--muted);padding:20px;text-align:center}.tp-singles .ts-note{font-size:11px;color:var(--muted);line-height:1.5;margin:13px 0 0}
+@media(max-width:1000px){.tp-singles .ts-spotlights{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media(max-width:720px){.tp-singles .ts-board{padding:12px}.tp-singles .ts-kpis{grid-template-columns:repeat(2,minmax(0,1fr))}.tp-singles .ts-kpi{padding:12px}.tp-singles .ts-spot{padding:12px}.tp-singles .ts-spot .ts-photo{width:42px;height:48px}.tp-singles .ts-spot-person{gap:8px}.tp-singles .ts-val{font-size:27px}.tp-singles .ts-field{min-width:130px}.tp-singles .ts-wrap{overflow:visible}.tp-singles table,.tp-singles tbody{display:block;white-space:normal}.tp-singles thead{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}.tp-singles tr{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px 4px;border:1px solid var(--line);border-radius:12px;background:#fff;padding:12px;margin-bottom:9px;align-items:center}.tp-singles td{border:0;padding:2px 3px;text-align:left;min-width:0;font-size:12px}.tp-singles td:before{content:attr(data-label);display:block;font-size:10px;color:var(--muted);font-weight:600;margin-bottom:3px}.tp-singles td.ts-rank:before,.tp-singles td.ts-name:before,.tp-singles td.ts-action:before{display:none}.tp-singles td.ts-rank{grid-column:1;grid-row:1;font-size:20px;text-align:center}.tp-singles td.ts-name{grid-column:2/5;grid-row:1}.tp-singles .ts-player{min-width:0}.tp-singles .ts-performance{min-width:0}.tp-singles td.ts-action{grid-column:3/5;text-align:right;align-self:end}.tp-singles .ts-history{font-size:11px}.tp-singles .ts-heading h2{font-size:19px}}
 </style>
-
-<div class="stats-page">
-
-    <div class="stats-hero">
-        <h1>🎾 Estatísticas de <span>Simples</span></h1>
-        <p>
-            Estatísticas dos jogos de simples confirmados registrados no portal.
-        </p>
-    </div>
-
-    <div class="cards-resumo">
-
-        <div class="card-resumo">
-            <div class="card-numero">{{ total_jogadores }}</div>
-            <div class="card-label">Jogadores</div>
-        </div>
-
-        <div class="card-resumo">
-            <div class="card-numero">{{ total_jogos }}</div>
-            <div class="card-label">Jogos de simples</div>
-        </div>
-
-        <div class="card-resumo">
-            <div class="card-numero card-destaque">
-                {% if mais_vitorias %}
-                    {{ mais_vitorias.vitorias }}
-                {% else %}
-                    0
-                {% endif %}
-            </div>
-            <div class="card-label">
-                Mais vitórias
-                {% if mais_vitorias %}
-                    <br>{{ mais_vitorias.jogador.nome }}
-                {% endif %}
-            </div>
-        </div>
-
-        <div class="card-resumo">
-            <div class="card-numero card-destaque">
-                {% if melhor_aproveitamento %}
-                    {{ melhor_aproveitamento.aproveitamento }}%
-                {% else %}
-                    -
-                {% endif %}
-            </div>
-            <div class="card-label">
-                Melhor aproveitamento
-                <br>mín. 5 jogos
-                {% if melhor_aproveitamento %}
-                    <br>{{ melhor_aproveitamento.jogador.nome }}
-                {% endif %}
-            </div>
-        </div>
-
-    </div>
-
-    <div class="filtro-box">
-        <input
-            type="text"
-            id="pesquisaJogador"
-            class="filtro-input"
-            placeholder="🔎 Procurar jogador..."
-        >
-    </div>
-
-    <div class="tabela-card">
-
-        <div class="tabela-header">
-            Ranking estatístico dos jogos de simples
-        </div>
-
-        <div class="tabela-scroll">
-            <table>
-                <thead>
-                    <tr>
-                        <th>#</th>
-                        <th>Jogador</th>
-                        <th>J</th>
-                        <th>V</th>
-                        <th>D</th>
-                        <th>Aprov.</th>
-                        <th>Sets +</th>
-                        <th>Sets -</th>
-                        <th>Games +</th>
-                        <th>Games -</th>
-                        <th>Saldo</th>
-                    </tr>
-                </thead>
-
-                <tbody id="tabelaJogadores">
-                    {% for item in estatisticas %}
-                        <tr class="linha-jogador">
-
-                            <td class="posicao">
-                                {% if forloop.counter == 1 %}
-                                    🥇
-                                {% elif forloop.counter == 2 %}
-                                    🥈
-                                {% elif forloop.counter == 3 %}
-                                    🥉
-                                {% else %}
-                                    {{ forloop.counter }}
-                                {% endif %}
-                            </td>
-
-                            <td class="nome">
-                                <a
-                                    href="{% url 'historico_simples_jogador' item.jogador.id %}"
-                                    class="jogador-link"
-                                    title="Ver histórico de jogos de {{ item.jogador.nome }}"
-                                >
-                                    {{ item.jogador.nome }}
-                                    <span class="jogador-link-seta">→</span>
-                                </a>
-                            </td>
-
-                            <td>{{ item.jogos }}</td>
-                            <td>{{ item.vitorias }}</td>
-                            <td>{{ item.derrotas }}</td>
-
-                            <td>
-                                <span class="percentual">
-                                    {{ item.aproveitamento }}%
-                                </span>
-
-                                <div class="aproveitamento-bar">
-                                    <div
-                                        class="aproveitamento-fill"
-                                        style="width:{{ item.aproveitamento }}%"
-                                    ></div>
-                                </div>
-                            </td>
-
-                            <td>{{ item.sets_vencidos }}</td>
-                            <td>{{ item.sets_perdidos }}</td>
-                            <td>{{ item.games_feitos }}</td>
-                            <td>{{ item.games_sofridos }}</td>
-
-                            <td>
-                                {% if item.saldo_games > 0 %}
-                                    <span class="saldo-positivo">
-                                        +{{ item.saldo_games }}
-                                    </span>
-                                {% elif item.saldo_games < 0 %}
-                                    <span class="saldo-negativo">
-                                        {{ item.saldo_games }}
-                                    </span>
-                                {% else %}
-                                    <span class="saldo-zero">0</span>
-                                {% endif %}
-                            </td>
-
-                        </tr>
-
-                    {% empty %}
-
-                        <tr>
-                            <td colspan="11">
-                                Nenhum jogo de simples confirmado encontrado.
-                            </td>
-                        </tr>
-
-                    {% endfor %}
-                </tbody>
-            </table>
-        </div>
-
-        <div class="legenda">
-            J = Jogos · V = Vitórias · D = Derrotas ·
-            Sets + = Sets vencidos · Sets - = Sets perdidos ·
-            Games + = Games feitos · Games - = Games sofridos.
-        </div>
-
-    </div>
-
+<main class="tp-singles">
+<section class="ts-hero">
+<div class="ts-eyebrow">TÊNIS PANAMBI</div>
+<h1>Estatísticas de simples</h1>
+<p class="ts-description">Partidas confirmadas · {% if ano_selecionado %}{{ ano_selecionado }}{% else %}Todos os anos{% endif %}</p>
+<div class="ts-kpis">
+<div class="ts-kpi"><i class="fa-solid fa-users" aria-hidden="true"></i><strong>{{ total_jogadores }}</strong><small>Atletas</small></div>
+<div class="ts-kpi"><i class="fa-solid fa-chart-simple" aria-hidden="true"></i><strong>{{ total_jogos }}</strong><small>Partidas disputadas</small></div>
+<div class="ts-kpi"><i class="fa-solid fa-trophy" aria-hidden="true"></i><strong>{% if mais_vitorias %}{{ mais_vitorias.vitorias }}{% else %}—{% endif %}</strong><small>Mais vitórias</small>{% if mais_vitorias %}<em>{{ mais_vitorias.jogador.nome }}</em>{% endif %}</div>
+<div class="ts-kpi"><i class="fa-solid fa-bullseye" aria-hidden="true"></i><strong>{% if melhor_aproveitamento %}{{ melhor_aproveitamento.aproveitamento|floatformat:1 }}%{% else %}—{% endif %}</strong><small>Melhor aproveitamento</small><em>{% if melhor_aproveitamento %}{{ melhor_aproveitamento.jogador.nome }} · {% endif %}mín. 5 jogos</em></div>
+</div></section>
+{% if destaques %}
+<div class="ts-heading"><h2><i class="fa-solid fa-bolt" aria-hidden="true"></i> Destaques em quadra</h2></div>
+<section class="ts-spotlights">
+{% for r in destaques %}
+{% url 'perfil_atleta_publico' r.jogador.pk as perfil_url %}{% url 'historico_simples_jogador' r.jogador.pk as historico_url %}
+<a class="ts-spot {% if forloop.first %}gold{% endif %}" href="{{ perfil_url|default:historico_url }}{% if perfil_url %}{% if ano_selecionado %}?ano={{ ano_selecionado }}{% endif %}#simples{% endif %}">
+<span class="ts-tag">{% if forloop.first %}MAIS VITÓRIAS{% else %}{{ forloop.counter }}º EM VITÓRIAS{% endif %}</span>
+<div class="ts-spot-person">{% if r.jogador.foto %}<img class="ts-photo" src="{{ r.jogador.foto.url }}" alt="">{% else %}<span class="ts-photo" aria-hidden="true"><i class="fa-solid fa-user"></i></span>{% endif %}<div><b>{{ r.jogador.nome }}</b><span class="ts-val">{{ r.vitorias }}</span></div></div>
+<p>{{ r.jogos }} jogos · {{ r.aproveitamento|floatformat:1 }}% de aproveitamento</p></a>
+{% endfor %}
+{% if melhor_aproveitamento %}{% with r=melhor_aproveitamento %}
+{% url 'perfil_atleta_publico' r.jogador.pk as perfil_url %}{% url 'historico_simples_jogador' r.jogador.pk as historico_url %}
+<a class="ts-spot efficiency" href="{{ perfil_url|default:historico_url }}{% if perfil_url %}{% if ano_selecionado %}?ano={{ ano_selecionado }}{% endif %}#simples{% endif %}">
+<span class="ts-tag">MELHOR APROVEITAMENTO</span>
+<div class="ts-spot-person">{% if r.jogador.foto %}<img class="ts-photo" src="{{ r.jogador.foto.url }}" alt="">{% else %}<span class="ts-photo" aria-hidden="true"><i class="fa-solid fa-user"></i></span>{% endif %}<div><b>{{ r.jogador.nome }}</b><span class="ts-val">{{ r.aproveitamento|floatformat:1 }}%</span></div></div>
+<p>{{ r.vitorias }} vitórias · {{ r.derrotas }} derrotas · mín. 5 jogos</p></a>
+{% endwith %}{% endif %}
+</section>{% endif %}
+<section class="ts-board">
+<div class="ts-heading"><h2><i class="fa-solid fa-ranking-star" aria-hidden="true"></i> Ranking de desempenho</h2><small data-ts-count>{{ total_jogadores }} atletas</small></div>
+<div class="ts-toolbar">
+<div class="ts-field ts-search"><label for="ts-search">Pesquisar atleta</label><input id="ts-search" type="search" placeholder="Digite o nome do jogador"></div>
+<form method="get" class="ts-period"><div class="ts-field"><label for="ts-year">Período</label><select name="ano" id="ts-year"><option value="">Todos os anos</option>{% for a in anos %}<option value="{{ a }}" {% if a == ano_selecionado %}selected{% endif %}>{{ a }}</option>{% endfor %}</select></div><button type="submit">Filtrar</button></form>
+<div class="ts-field"><label for="ts-sort">Ordenar por</label><select id="ts-sort"><option value="rank">Vitórias</option><option value="jogos">Jogos</option><option value="aprov">Aproveitamento (mín. 5 jogos)</option><option value="sets">Sets vencidos</option><option value="games">Games feitos</option><option value="saldo">Saldo de games</option></select></div>
 </div>
-
+<div class="ts-wrap"><table aria-label="Estatísticas de simples"><thead><tr><th>#</th><th>Atleta</th><th>J</th><th>V</th><th>D</th><th>Aprov.</th><th>Sets +</th><th>Sets −</th><th>Games +</th><th>Games −</th><th>Saldo</th><th>Histórico</th></tr></thead><tbody data-ts-rows>
+{% for r in estatisticas %}
+{% url 'perfil_atleta_publico' r.jogador.pk as perfil_url %}{% url 'historico_simples_jogador' r.jogador.pk as historico_url %}
+<tr data-rank="{{ forloop.counter|unlocalize }}" data-name="{{ r.jogador.nome }}" data-jogos="{{ r.jogos|unlocalize }}" data-aprov="{{ r.aprov_ordem|unlocalize }}" data-sets="{{ r.sets_vencidos|unlocalize }}" data-games="{{ r.games_feitos|unlocalize }}" data-saldo="{{ r.saldo_games|unlocalize }}">
+<td class="ts-rank ts-ranked-{{ forloop.counter }}" data-ts-position>{{ forloop.counter }}</td>
+<td class="ts-name"><a class="ts-player" href="{{ perfil_url|default:historico_url }}{% if perfil_url %}{% if ano_selecionado %}?ano={{ ano_selecionado }}{% endif %}#simples{% endif %}">{% if r.jogador.foto %}<img class="ts-photo" src="{{ r.jogador.foto.url }}" loading="lazy" alt="">{% else %}<span class="ts-photo" aria-hidden="true"><i class="fa-solid fa-user"></i></span>{% endif %}<span>{{ r.jogador.nome }}</span></a></td>
+<td data-label="Jogos" class="ts-strong">{{ r.jogos }}</td><td data-label="Vitórias" class="ts-win">{{ r.vitorias }}</td><td data-label="Derrotas" class="ts-loss">{{ r.derrotas }}</td>
+<td data-label="Aprov."><div class="ts-performance">{{ r.aproveitamento|floatformat:1 }}%<div class="ts-bar" aria-hidden="true"><span class="{{ r.cor_aprov }}" style="width:{% widthratio r.vitorias r.jogos 100 %}%"></span></div></div></td>
+<td data-label="Sets +">{{ r.sets_vencidos }}</td><td data-label="Sets −">{{ r.sets_perdidos }}</td><td data-label="Games +">{{ r.games_feitos }}</td><td data-label="Games −">{{ r.games_sofridos }}</td><td data-label="Saldo" class="{% if r.saldo_games > 0 %}ts-win{% elif r.saldo_games < 0 %}ts-loss{% endif %}">{% if r.saldo_games > 0 %}+{% endif %}{{ r.saldo_games }}</td><td class="ts-action">{% if historico_url %}<a class="ts-history" href="{{ historico_url }}">Ver jogos →</a>{% else %}<span>—</span>{% endif %}</td></tr>
+{% endfor %}
+</tbody></table></div>
+<p class="ts-empty ts-hidden" data-ts-empty {% if estatisticas %}hidden{% endif %}>Nenhum atleta encontrado.</p>
+<p class="ts-note">J: jogos · V: vitórias · D: derrotas. O histórico individual de jogos é completo, mesmo ao filtrar o ranking por ano.</p>
+</section>
+</main>
 <script>
-const pesquisa = document.getElementById("pesquisaJogador");
-
-if(pesquisa){
-    pesquisa.addEventListener("keyup", function(){
-
-        let texto = this.value.toLowerCase();
-        let linhas = document.querySelectorAll(".linha-jogador");
-
-        linhas.forEach(function(linha){
-
-            let jogador = linha
-                .querySelector(".nome")
-                .innerText
-                .toLowerCase();
-
-            if(jogador.indexOf(texto) > -1){
-                linha.style.display = "";
-            }else{
-                linha.style.display = "none";
-            }
-
-        });
-    });
-}
+(()=>{
+ const root=document.querySelector('.tp-singles'); if(!root)return;
+ const body=root.querySelector('[data-ts-rows]'), rows=Array.from(body.querySelectorAll('tr')),
+ search=root.querySelector('#ts-search'), sort=root.querySelector('#ts-sort');
+ const normalize=s=>s.normalize('NFD').replace(/[\u0300-\u036f]/g,'').toLowerCase().trim();
+ const num=(r,k)=>Number(r.dataset[k]);
+ function update(){
+   const key=sort.value, q=normalize(search.value);
+   const ordered=rows.slice().sort((a,b)=>{
+     if(key==='aprov'){
+       const eligible=Number(num(b,'jogos')>=5)-Number(num(a,'jogos')>=5);
+       if(eligible)return eligible;
+     }
+     return (key==='rank'?num(a,'rank')-num(b,'rank'):num(b,key)-num(a,key))||num(a,'rank')-num(b,'rank');
+   });
+   let count=0;
+   ordered.forEach((r,i)=>{
+     const pos=r.querySelector('[data-ts-position]');
+     pos.textContent=i+1;pos.className='ts-rank ts-ranked-'+(i+1);
+     r.hidden=!normalize(r.dataset.name).includes(q);
+     if(!r.hidden)count++;
+     body.appendChild(r);
+   });
+   root.querySelector('[data-ts-count]').textContent=count+' '+(count===1?'atleta':'atletas');
+   root.querySelector('[data-ts-empty]').hidden=count>0;
+ }
+ search.addEventListener('input',update);sort.addEventListener('change',update);
+})();
 </script>
-
 {% endblock %}
