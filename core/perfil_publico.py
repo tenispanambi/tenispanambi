@@ -4,6 +4,7 @@ from django.http import Http404
 from django.shortcuts import get_object_or_404, render
 
 from .models import Jogador, ParticipanteJogo
+from .conquistas import indexar_conquistas, resumo_conquistas
 
 MODALIDADES = (
     ('simples', 'Simples', ('SIMPLES', 'CHAMPIONSHIP_SIMPLES')),
@@ -55,7 +56,7 @@ def resumir_partidas(linhas, jogador_id, ano=None):
 
 def perfil_atleta_publico(request, jogador_id):
     atleta = get_object_or_404(
-        Jogador.objects.only('id', 'nome', 'foto', 'categoria', 'jogos_historicos'),
+        Jogador.objects.only('id', 'nome', 'foto', 'categoria', 'jogos_historicos', 'titulos_cd', 'vice_cd'),
         pk=jogador_id,
     )
     jogos_ids = ParticipanteJogo.objects.filter(
@@ -71,7 +72,9 @@ def perfil_atleta_publico(request, jogador_id):
     )
     # Só perfis de atletas com atividade esportiva pública no portal.
     # Cadastros novos, sem partidas ou histórico, não são publicados.
-    if not linhas and not atleta.jogos_historicos:
+    indice_conquistas, _ = indexar_conquistas()
+    conquistas = resumo_conquistas(atleta, indice_conquistas.get(atleta.pk, []))
+    if not linhas and not atleta.jogos_historicos and not conquistas['titulos'] and not conquistas['vices']:
         raise Http404('Perfil esportivo indisponível.')
     anos = sorted({p['jogo__data_jogo'].year for p in linhas}, reverse=True)
     ano_selecionado = next((a for a in anos if str(a) == request.GET.get('ano')), None)
@@ -99,7 +102,7 @@ def perfil_atleta_publico(request, jogador_id):
     total = sum(g['jogos'] for g in grupos)
     vitorias = sum(g['vitorias'] for g in grupos)
     return render(request, 'jogador/perfil_publico.html', {
-        'atleta': atleta, 'modalidades': grupos, 'anos': anos,
+        'atleta': atleta, 'modalidades': grupos, 'anos': anos, 'conquistas': conquistas,
         'ano_selecionado': ano_selecionado, 'total': total,
         'vitorias': vitorias, 'derrotas': total - vitorias,
         'aproveitamento': round(100 * vitorias / total) if total else 0,

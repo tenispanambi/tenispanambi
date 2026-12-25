@@ -1,4 +1,5 @@
 from django.contrib import admin
+from django import forms
 
 from .models import (
     Jogador,
@@ -68,6 +69,13 @@ class JogadorAdmin(admin.ModelAdmin):
     )
 
     list_per_page = 30
+
+    def get_form(self, request, obj=None, **kwargs):
+        form = super().get_form(request, obj, **kwargs)
+        for campo in ('titulos_cd', 'vice_cd'):
+            if campo in form.base_fields:
+                form.base_fields[campo].help_text = 'Total histórico anterior à implantação dos vínculos. Novas conquistas são calculadas pelo mural; não some aqui.'
+        return form
 
     def novo_cadastro(self, obj):
         if not obj.cadastro_revisado:
@@ -346,25 +354,84 @@ class RankingJogadorAdmin(admin.ModelAdmin):
     search_fields = ('jogador__nome',)
 
 
+class CampeaoTorneioForm(forms.ModelForm):
+    class Meta:
+        model = CampeaoTorneio
+        fields = '__all__'
+
+    def __init__(self, *args, **kwargs):
+        super().__init__(*args, **kwargs)
+        for nome in ('campeao_1', 'campeao_2', 'finalista_1', 'finalista_2'):
+            self.fields[nome].required = False
+            self.fields[nome].help_text = 'Nome histórico preservado. Ao selecionar um atleta novo, o nome é preenchido automaticamente.'
+
+    def clean(self):
+        dados = super().clean()
+        nomes = ('campeao_1', 'campeao_2', 'finalista_1', 'finalista_2')
+        usados = set()
+        for nome in nomes:
+            campo = nome + '_jogador'
+            atleta = dados.get(campo)
+            if atleta is None:
+                if not self.instance.pk:
+                    self.add_error(campo, 'Selecione o atleta cadastrado.')
+                elif not dados.get(nome):
+                    self.add_error(nome, 'Informe o nome histórico ou selecione um atleta.')
+                continue
+            if atleta.pk in usados:
+                self.add_error(campo, 'Este atleta já foi selecionado na mesma final.')
+                continue
+            usados.add(atleta.pk)
+            # Preserva o texto histórico quando a vinculação existente não muda.
+            if getattr(self.instance, campo+'_id', None) != atleta.pk or not dados.get(nome):
+                if len(atleta.nome) <= 100:
+                    dados[nome] = atleta.nome
+                elif not dados.get(nome) or len(dados[nome]) > 100:
+                    self.add_error(nome, 'Informe um nome de exibição de até 100 caracteres.')
+        edicao, categoria = dados.get('edicao'), dados.get('categoria')
+        if edicao and categoria and (not self.instance.pk or (edicao, categoria) != (self.instance.edicao, self.instance.categoria)):
+            if CampeaoTorneio.objects.filter(edicao=edicao, categoria=categoria).exclude(pk=self.instance.pk).exists():
+                raise forms.ValidationError('Já existe uma final desta edição e categoria. Edite o cadastro existente.')
+        return dados
+
+
+class VinculosCampeaoFilter(admin.SimpleListFilter):
+    title = 'Vínculos com atletas'
+    parameter_name = 'vinculos'
+
+    def lookups(self, request, model_admin):
+        return (('pendentes', 'Com pendências'), ('completos', 'Todos vinculados'))
+
+    def queryset(self, request, queryset):
+        from django.db.models import Q
+        pendente = Q(campeao_1_jogador__isnull=True) | Q(campeao_2_jogador__isnull=True) | Q(finalista_1_jogador__isnull=True) | Q(finalista_2_jogador__isnull=True)
+        if self.value() == 'pendentes':
+            return queryset.filter(pendente)
+        if self.value() == 'completos':
+            return queryset.exclude(pendente)
+        return queryset
+
+
 @admin.register(CampeaoTorneio)
 class CampeaoTorneioAdmin(admin.ModelAdmin):
-    list_display = (
-        'categoria',
-        'edicao',
-        'data_final',
-        'campeao_1',
-        'campeao_2',
-        'placar',
+    form = CampeaoTorneioForm
+    autocomplete_fields = ('campeao_1_jogador', 'campeao_2_jogador', 'finalista_1_jogador', 'finalista_2_jogador')
+    fields = (
+        'categoria', 'edicao', 'data_final', 'contado_historico',
+        ('campeao_1_jogador', 'campeao_1'), ('campeao_2_jogador', 'campeao_2'),
+        ('finalista_1_jogador', 'finalista_1'), ('finalista_2_jogador', 'finalista_2'),
+        'placar', 'observacoes',
     )
+    list_display = ('categoria', 'edicao', 'data_final', 'campeao_1', 'campeao_2', 'placar', 'vinculos', 'contado_historico')
+    list_filter = ('categoria', 'edicao', 'contado_historico', VinculosCampeaoFilter)
+    search_fields = ('campeao_1', 'campeao_2', 'finalista_1', 'finalista_2',
+                     'campeao_1_jogador__nome', 'campeao_2_jogador__nome',
+                     'finalista_1_jogador__nome', 'finalista_2_jogador__nome')
 
-    list_filter = ('categoria', 'edicao')
-
-    search_fields = (
-        'campeao_1',
-        'campeao_2',
-        'finalista_1',
-        'finalista_2',
-    )
+    @admin.display(description='Atletas vinculados')
+    def vinculos(self, obj):
+        total = sum(bool(getattr(obj, campo+'_id')) for campo in self.autocomplete_fields)
+        return f'{total}/4' + (' — revisar' if total < 4 else ' — completo')
 
 
 @admin.register(ConfiguracaoHorarioQuadra)

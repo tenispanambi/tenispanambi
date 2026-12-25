@@ -648,6 +648,31 @@ class CampeaoTorneio(models.Model):
         auto_now_add=True
     )
 
+    campeao_1_jogador = models.ForeignKey(
+        Jogador, on_delete=models.SET_NULL, null=True, blank=True,
+        related_name='+', verbose_name='Campeão 1 (atleta)',
+    )
+
+    campeao_2_jogador = models.ForeignKey(
+        Jogador, on_delete=models.SET_NULL, null=True, blank=True,
+        related_name='+', verbose_name='Campeão 2 (atleta)',
+    )
+
+    finalista_1_jogador = models.ForeignKey(
+        Jogador, on_delete=models.SET_NULL, null=True, blank=True,
+        related_name='+', verbose_name='Vice 1 (atleta)',
+    )
+
+    finalista_2_jogador = models.ForeignKey(
+        Jogador, on_delete=models.SET_NULL, null=True, blank=True,
+        related_name='+', verbose_name='Vice 2 (atleta)',
+    )
+
+    contado_historico = models.BooleanField(
+        default=False, verbose_name='Incluído na base histórica manual',
+        help_text='Marque para uma final antiga já representada nos totais manuais dos jogadores. Para novas finais, mantenha desmarcado.',
+    )
+
     class Meta:
         ordering = [
             'categoria',

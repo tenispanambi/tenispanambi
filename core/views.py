@@ -3019,6 +3019,8 @@ def calendario(request):
     )
 
 def estatisticas_championship(request):
+    from .conquistas import indexar_conquistas, resumo_conquistas
+    indice_conquistas, _ = indexar_conquistas()
 
     jogadores_ids_sistema = ParticipanteJogo.objects.filter(
         jogo__status='CONFIRMADO',
@@ -3042,7 +3044,7 @@ def estatisticas_championship(request):
         vice_cd__gt=0
     )
 
-    jogadores = jogadores.distinct().exclude(
+    jogadores = (jogadores | Jogador.objects.filter(pk__in=indice_conquistas.keys())).distinct().exclude(
         usuario__is_staff=True
     ).exclude(
         usuario__is_superuser=True
@@ -3074,14 +3076,16 @@ def estatisticas_championship(request):
                 1
             )
 
+        conquistas = resumo_conquistas(jogador, indice_conquistas.get(jogador.pk, []))
         estatisticas.append({
             'jogador': jogador,
             'jogos': total_jogos,
             'vitorias': total_vitorias,
             'derrotas': total_derrotas,
             'aproveitamento': aproveitamento,
-            'titulos': jogador.titulos_cd,
-            'vices': jogador.vice_cd,
+            'titulos': conquistas['titulos'],
+            'conquistas': conquistas,
+            'vices': conquistas['vices'],
             'semifinais': jogador.semifinal_cd,
         })
 
