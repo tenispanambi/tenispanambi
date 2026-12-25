@@ -95,6 +95,7 @@ def perfil_atleta_publico(request, jogador_id):
         ] if g['chave'] != 'simples' else [
             dict(titulo='Adversários de simples', linhas=g['lista_adversarios'])
         ]
+    adicionar_historico_publico(grupos, jogos_ids, jogador_id, ano_selecionado)
     total = sum(g['jogos'] for g in grupos)
     vitorias = sum(g['vitorias'] for g in grupos)
     return render(request, 'jogador/perfil_publico.html', {
@@ -104,3 +105,71 @@ def perfil_atleta_publico(request, jogador_id):
         'aproveitamento': round(100 * vitorias / total) if total else 0,
         'historico': atleta.jogos_historicos if ano_selecionado is None else 0,
     })
+
+# Histórico público, agrupado pela modalidade e pela categoria de cada partida.
+def adicionar_historico_publico(grupos, jogos_ids, jogador_id, ano=None):
+    from .models import Jogo
+
+    partidas = Jogo.objects.filter(
+        pk__in=jogos_ids, status='CONFIRMADO', tipo_jogo__in=TIPOS,
+    )
+    if ano is not None:
+        partidas = partidas.filter(data_jogo__year=ano)
+    partidas = partidas.select_related('categoria', 'torneio').prefetch_related(
+        'participantes__jogador', 'sets',
+    ).order_by('-data_jogo', '-pk')
+    por_modalidade = {g['chave']: {} for g in grupos}
+
+    for jogo in partidas:
+        participantes = sorted(jogo.participantes.all(), key=lambda p: p.pk)
+        atleta = next((p for p in participantes if p.jogador_id == jogador_id), None)
+        if not atleta:
+            continue
+        chave = TIPOS[jogo.tipo_jogo]
+        categoria = jogo.categoria.categoria if jogo.categoria_id else ''
+        if categoria:
+            titulo = 'Categoria ' + categoria
+        elif chave == 'champ':
+            titulo = 'Sem categoria informada'
+        elif jogo.tipo_jogo == 'CHAMPIONSHIP_SIMPLES':
+            titulo = 'Championship Simples'
+        else:
+            titulo = 'Jogos amistosos'
+        bloco = por_modalidade[chave].setdefault(titulo, [])
+        equipe, adversarios, vistos = [], [], set()
+        for p in participantes:
+            if p.jogador_id in vistos:
+                continue
+            vistos.add(p.jogador_id)
+            alvo = equipe if p.lado == atleta.lado else adversarios
+            alvo.append(p.jogador.nome)
+        placares = []
+        for s in sorted(jogo.sets.all(), key=lambda s: (s.numero_set, s.pk)):
+            if atleta.lado == 'A':
+                a,b = s.games_lado_a,s.games_lado_b
+                ta,tb = s.tiebreak_lado_a,s.tiebreak_lado_b
+            else:
+                a,b = s.games_lado_b,s.games_lado_a
+                ta,tb = s.tiebreak_lado_b,s.tiebreak_lado_a
+            placar = f'{a}x{b}'
+            if s.teve_tiebreak and ta is not None and tb is not None:
+                placar += f' ({ta}x{tb})'
+            placares.append(placar)
+        bloco.append({
+            'data': jogo.data_jogo,
+            'equipe': ' / '.join(equipe),
+            'adversarios': ' / '.join(adversarios),
+            'placares': placares,
+            'vitoria': atleta.vencedor,
+            'torneio': jogo.torneio.nome if jogo.torneio_id else '',
+            'fase': jogo.get_fase_display() if jogo.fase else '',
+            'rodada': jogo.rodada,
+            'tipo': jogo.get_tipo_jogo_display(),
+        })
+    for g in grupos:
+        blocos = por_modalidade[g['chave']]
+        g['historico_grupos'] = [
+            {'titulo': titulo, 'partidas': blocos[titulo]}
+            for titulo in sorted(blocos, key=lambda t: (not t.startswith('Categoria '), t))
+        ]
+        g['historico_total'] = sum(len(b['partidas']) for b in g['historico_grupos'])

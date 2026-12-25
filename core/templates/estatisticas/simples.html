@@ -59,11 +59,11 @@
 <td class="ts-name"><a class="ts-player" href="{{ perfil_url|default:historico_url }}{% if perfil_url %}{% if ano_selecionado %}?ano={{ ano_selecionado }}{% endif %}#simples{% endif %}">{% if r.jogador.foto %}<img class="ts-photo" src="{{ r.jogador.foto.url }}" loading="lazy" alt="">{% else %}<span class="ts-photo" aria-hidden="true"><i class="fa-solid fa-user"></i></span>{% endif %}<span>{{ r.jogador.nome }}</span></a></td>
 <td data-label="Jogos" class="ts-strong">{{ r.jogos }}</td><td data-label="Vitórias" class="ts-win">{{ r.vitorias }}</td><td data-label="Derrotas" class="ts-loss">{{ r.derrotas }}</td>
 <td data-label="Aprov."><div class="ts-performance">{{ r.aproveitamento|floatformat:1 }}%<div class="ts-bar" aria-hidden="true"><span class="{{ r.cor_aprov }}" style="width:{% widthratio r.vitorias r.jogos 100 %}%"></span></div></div></td>
-<td data-label="Sets +">{{ r.sets_vencidos }}</td><td data-label="Sets −">{{ r.sets_perdidos }}</td><td data-label="Games +">{{ r.games_feitos }}</td><td data-label="Games −">{{ r.games_sofridos }}</td><td data-label="Saldo" class="{% if r.saldo_games > 0 %}ts-win{% elif r.saldo_games < 0 %}ts-loss{% endif %}">{% if r.saldo_games > 0 %}+{% endif %}{{ r.saldo_games }}</td><td class="ts-action">{% if historico_url %}<a class="ts-history" href="{{ historico_url }}">Ver jogos →</a>{% else %}<span>—</span>{% endif %}</td></tr>
+<td data-label="Sets +">{{ r.sets_vencidos }}</td><td data-label="Sets −">{{ r.sets_perdidos }}</td><td data-label="Games +">{{ r.games_feitos }}</td><td data-label="Games −">{{ r.games_sofridos }}</td><td data-label="Saldo" class="{% if r.saldo_games > 0 %}ts-win{% elif r.saldo_games < 0 %}ts-loss{% endif %}">{% if r.saldo_games > 0 %}+{% endif %}{{ r.saldo_games }}</td><td class="ts-action">{% if perfil_url %}<a class="ts-history" href="{{ perfil_url }}{% if ano_selecionado %}?ano={{ ano_selecionado }}{% endif %}#simples">Ver jogos →</a>{% elif historico_url %}<a class="ts-history" href="{{ historico_url }}">Ver jogos →</a>{% else %}<span>—</span>{% endif %}</td></tr>
 {% endfor %}
 </tbody></table></div>
 <p class="ts-empty ts-hidden" data-ts-empty {% if estatisticas %}hidden{% endif %}>Nenhum atleta encontrado.</p>
-<p class="ts-note">J: jogos · V: vitórias · D: derrotas. O histórico individual de jogos é completo, mesmo ao filtrar o ranking por ano.</p>
+<p class="ts-note">J: jogos · V: vitórias · D: derrotas. O filtro de ano também é aplicado ao perfil esportivo.</p>
 </section>
 </main>
 <script>
