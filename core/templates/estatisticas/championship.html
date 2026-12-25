@@ -1,338 +1,95 @@
 {% extends 'base/base.html' %}
-
+{% load l10n %}
 {% block content %}
-
 <style>
-.stats-page{
-    max-width:1350px;
-    margin:0 auto;
-    padding:25px;
-}
-
-.stats-hero{
-    background:linear-gradient(135deg, rgba(80,0,0,.95), rgba(160,15,15,.92), rgba(20,20,20,.95));
-    color:white;
-    border-radius:34px;
-    padding:45px;
-    margin-bottom:28px;
-    box-shadow:0 18px 45px rgba(0,0,0,.25);
-    position:relative;
-    overflow:hidden;
-}
-
-.stats-hero::after{
-    content:"🏆";
-    position:absolute;
-    right:40px;
-    top:25px;
-    font-size:130px;
-    opacity:.12;
-}
-
-.stats-hero h1{
-    font-size:48px;
-    margin:0;
-    font-weight:1000;
-    text-transform:uppercase;
-}
-
-.stats-hero p{
-    font-size:18px;
-    opacity:.9;
-    margin-top:10px;
-}
-
-.cards-resumo{
-    display:grid;
-    grid-template-columns:repeat(auto-fit,minmax(220px,1fr));
-    gap:18px;
-    margin-bottom:25px;
-}
-
-.card-resumo{
-    background:white;
-    border-radius:22px;
-    padding:24px;
-    box-shadow:0 10px 28px rgba(0,0,0,.10);
-    text-align:center;
-}
-
-.card-numero{
-    font-size:36px;
-    font-weight:1000;
-    color:#b91c1c;
-}
-
-.card-label{
-    color:#475569;
-    font-weight:800;
-    margin-top:6px;
-}
-
-.filtro-box{
-    background:white;
-    padding:20px;
-    border-radius:20px;
-    margin-bottom:25px;
-    box-shadow:0 10px 28px rgba(0,0,0,.10);
-}
-
-.filtro-input{
-    width:100%;
-    padding:16px 20px;
-    border:2px solid #e5e7eb;
-    border-radius:16px;
-    font-size:17px;
-    transition:.3s;
-}
-
-.filtro-input:focus{
-    outline:none;
-    border-color:#b91c1c;
-    box-shadow:0 0 0 4px rgba(185,28,28,.12);
-}
-
-.tabela-card{
-    background:white;
-    border-radius:28px;
-    overflow:hidden;
-    box-shadow:0 14px 36px rgba(0,0,0,.12);
-}
-
-.tabela-header{
-    background:#7f1d1d;
-    color:white;
-    padding:22px 26px;
-    font-size:24px;
-    font-weight:1000;
-    text-transform:uppercase;
-}
-
-table{
-    width:100%;
-    border-collapse:collapse;
-}
-
-th{
-    background:#111827;
-    color:white;
-    padding:15px;
-    text-align:center;
-    font-size:14px;
-    text-transform:uppercase;
-}
-
-td{
-    padding:15px;
-    border-bottom:1px solid #e5e7eb;
-    text-align:center;
-    font-weight:800;
-    color:#0f172a;
-}
-
-td.nome{
-    text-align:left;
-    font-size:17px;
-}
-
-.posicao{
-    font-size:22px;
-}
-
-.badge-titulo{
-    background:#fef3c7;
-    color:#92400e;
-    padding:7px 12px;
-    border-radius:999px;
-    font-weight:1000;
-}
-
-.aproveitamento-bar{
-    background:#e5e7eb;
-    border-radius:999px;
-    height:12px;
-    overflow:hidden;
-    margin-top:6px;
-}
-
-.aproveitamento-fill{
-    background:linear-gradient(90deg,#ef4444,#facc15);
-    height:100%;
-}
-
-.percentual{
-    font-weight:1000;
-    color:#b91c1c;
-}
-
-@media(max-width:800px){
-    .stats-page{
-        padding:12px;
-    }
-
-    .stats-hero h1{
-        font-size:34px;
-    }
-
-    table{
-        font-size:13px;
-    }
-
-    th, td{
-        padding:10px 6px;
-    }
-
-    .hide-mobile{
-        display:none;
-    }
-}
+.tp-cd{--navy:#082737;--lime:#d3fa25;--gold:#f4d478;--muted:#59717d;--line:#e0e9eb;max-width:1480px;margin:0 auto 35px;font-family:Arial,Helvetica,sans-serif;color:var(--navy)}
+.tp-cd *{box-sizing:border-box}.tp-cd a{text-decoration:none;color:inherit}.tp-cd h1,.tp-cd h2,.tp-cd h3{margin:0}.tp-cd .cd-hero{position:relative;isolation:isolate;background:radial-gradient(ellipse at 100% 0%,#28685e 0,transparent 60%),linear-gradient(115deg,#061b2b,#103f49);overflow:hidden;color:white;border-radius:20px;padding:clamp(20px,4vw,40px);margin-bottom:24px;box-shadow:0 12px 35px #08273716}
+.tp-cd .cd-hero:before{content:'';position:absolute;inset:-40% -15% -80% 62%;border:2px solid #d3fa2533;transform:rotate(-25deg);background:linear-gradient(90deg,transparent 49.5%,#d3fa2525 49.5%,#d3fa2525 50.5%,transparent 50.5%);z-index:-1}
+.tp-cd .cd-eyebrow{font-size:11px;letter-spacing:2px;color:var(--lime);font-weight:800;margin-bottom:9px}.tp-cd h1{font-size:clamp(29px,4vw,49px);letter-spacing:-1.6px;line-height:1.1;color:white}.tp-cd .cd-description{font-size:14px;color:#c2d7dd;margin:10px 0 24px}
+.tp-cd .cd-kpis{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:10px}.tp-cd .cd-kpi{background:#ffffff0e;border:1px solid #ffffff20;border-radius:12px;padding:16px;min-width:0}.tp-cd .cd-kpi i{color:var(--lime);font-size:19px}.tp-cd .cd-kpi:nth-child(2) i{color:var(--gold)}.tp-cd .cd-kpi strong{display:block;font-size:clamp(25px,3vw,39px);margin:8px 0 4px;letter-spacing:-1px;color:white;line-height:1.1}.tp-cd .cd-kpi small{color:#d4e5e8;font-size:12px;display:block}.tp-cd .cd-kpi em{font-style:normal;color:#b6d1d6;display:block;font-size:11px;margin-top:6px;overflow-wrap:anywhere}
+.tp-cd .cd-heading{display:flex;justify-content:space-between;gap:10px;align-items:center;margin:0 0 13px}.tp-cd .cd-heading h2{font-size:22px;letter-spacing:-.5px}.tp-cd .cd-heading i{color:#40805a;margin-right:5px}.tp-cd .cd-heading small{color:var(--muted);font-size:12px}
+.tp-cd .cd-spotlights{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:12px;margin-bottom:24px}.tp-cd .cd-spot{background:linear-gradient(135deg,#103748,#082737);border-radius:15px;padding:16px;min-width:0;color:white;border:1px solid #26515f;display:block}.tp-cd .cd-spot.gold{border-color:#ac8847;background:radial-gradient(ellipse at 100% 0%,#705a2528,transparent 70%),linear-gradient(135deg,#173c49,#082737)}.tp-cd .cd-spot .cd-tag{font-size:10px;font-weight:800;letter-spacing:.7px;color:#d2e5ea;display:block;margin-bottom:12px}.tp-cd .cd-spot.gold .cd-tag,.tp-cd .cd-spot.gold .cd-val{color:var(--gold)}.tp-cd .cd-spot.efficiency .cd-tag,.tp-cd .cd-spot.efficiency .cd-val{color:var(--lime)}
+.tp-cd .cd-person{display:flex;align-items:center;gap:12px;min-width:0}.tp-cd .cd-person>div{min-width:0}.tp-cd .cd-person b{font-size:14px;display:block;color:#fff;overflow-wrap:anywhere}.tp-cd .cd-val{font-size:31px;font-weight:900;display:block;line-height:1.15;margin-top:4px}.tp-cd .cd-val small{font-size:12px;font-weight:700;color:#c2d7dd;letter-spacing:0}.tp-cd .cd-spot p{font-size:11px;color:#c2d7dd;margin:12px 0 0}.tp-cd .cd-photo{width:42px;height:42px;object-fit:cover;border-radius:9px;display:grid;place-items:center;flex-shrink:0;background:#e3edef;color:#627f89}.tp-cd .cd-spot .cd-photo{width:61px;height:68px;border-radius:10px;background:#ffffff18;color:#c3d5da}.tp-cd .cd-spot a:hover{text-decoration:underline;color:var(--lime)}
+.tp-cd .cd-board{border:1px solid var(--line);background:#fff;border-radius:18px;padding:20px;box-shadow:0 7px 23px #08273709}.tp-cd .cd-toolbar{display:flex;align-items:end;gap:12px;flex-wrap:wrap;margin:12px 0 18px}.tp-cd .cd-field{display:flex;flex-direction:column;gap:5px;flex:1;min-width:150px}.tp-cd .cd-field label{font-size:11px;font-weight:800;color:var(--muted)}.tp-cd input,.tp-cd select{font:inherit;border:1px solid #d0dfe2;background:white;color:var(--navy);padding:10px;border-radius:8px;min-width:0;width:100%;font-size:13px}.tp-cd .cd-search{flex:2}.tp-cd :focus-visible{outline:3px solid #407953;outline-offset:2px}
+.tp-cd .cd-wrap{overflow-x:auto}.tp-cd table{border-collapse:collapse;width:100%;font-size:13px;white-space:nowrap}.tp-cd th{background:#eef3f4;color:#536e79;font-size:10px;text-transform:uppercase;letter-spacing:.45px;padding:12px 8px;text-align:center}.tp-cd th:nth-child(2){text-align:left}.tp-cd td{border-bottom:1px solid #edf1f3;padding:11px 8px;text-align:center;font-variant-numeric:tabular-nums}.tp-cd tr:hover td{background:#f5f9f9}.tp-cd td:nth-child(2){text-align:left}.tp-cd .cd-player{display:flex;gap:9px;align-items:center;font-weight:700;white-space:normal;min-width:145px}.tp-cd a.cd-player:hover{color:#227147}.tp-cd .cd-rank{font-weight:800;font-size:14px}.tp-cd .cd-ranked-1{color:#b68716}.tp-cd .cd-ranked-2{color:#73848b}.tp-cd .cd-ranked-3{color:#a16a41}.tp-cd .cd-win{color:#237d48;font-weight:800}.tp-cd .cd-loss{color:#ba3b44;font-weight:800}.tp-cd .cd-strong{font-weight:800}.tp-cd .cd-trophy{display:inline-flex;gap:5px;align-items:center;justify-content:center;font-weight:800;color:#916820;background:#fbf2dd;padding:5px 9px;border-radius:7px;min-width:42px}.tp-cd .cd-trophy i{font-size:12px}.tp-cd .cd-zero{color:#8496a0}.tp-cd .cd-bar{background:#e4ecee;height:7px;border-radius:6px;overflow:hidden;margin-top:5px}.tp-cd .cd-bar span{display:block;height:100%;border-radius:6px;max-width:100%;background:#9cb240}.tp-cd .cd-bar .excelente{background:#278b51}.tp-cd .cd-bar .bom{background:#86b52e}.tp-cd .cd-bar .medio{background:#e0ab29}.tp-cd .cd-bar .baixo{background:#e58835}.tp-cd .cd-bar .critico{background:#c94a53}.tp-cd .cd-performance{min-width:86px;text-align:left;font-weight:800}.tp-cd .cd-history{font-size:11px;padding:7px 9px;border-radius:7px;background:#eaf1f2;font-weight:700;display:inline-block}.tp-cd .cd-history:hover{background:#d3fa25}.tp-cd [hidden]{display:none!important}.tp-cd .cd-empty{color:var(--muted);padding:20px;text-align:center}.tp-cd .cd-note{font-size:12px;color:var(--muted);line-height:1.5;margin:13px 0 0}
+@media(max-width:1000px){.tp-cd .cd-spotlights{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media(max-width:720px){.tp-cd .cd-board{padding:12px}.tp-cd .cd-kpis{grid-template-columns:repeat(2,minmax(0,1fr))}.tp-cd .cd-kpi{padding:12px}.tp-cd .cd-spot{padding:12px}.tp-cd .cd-spot .cd-photo{width:42px;height:48px}.tp-cd .cd-person{gap:8px}.tp-cd .cd-val{font-size:26px}.tp-cd .cd-field{min-width:130px}.tp-cd .cd-wrap{overflow:visible}.tp-cd table,.tp-cd tbody{display:block;white-space:normal}.tp-cd thead{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}.tp-cd tr{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px 4px;border:1px solid var(--line);border-radius:12px;background:#fff;padding:12px;margin-bottom:9px;align-items:center}.tp-cd td{border:0;padding:2px 3px;text-align:left;min-width:0;font-size:12px}.tp-cd td:before{content:attr(data-label);display:block;font-size:10px;color:var(--muted);font-weight:600;margin-bottom:3px}.tp-cd td.cd-rank:before,.tp-cd td.cd-name:before,.tp-cd td.cd-action:before{display:none}.tp-cd td.cd-rank{grid-column:1;grid-row:1;font-size:20px;text-align:center}.tp-cd td.cd-name{grid-column:2/5;grid-row:1}.tp-cd .cd-player{min-width:0}.tp-cd .cd-performance{min-width:0}.tp-cd td.cd-action{text-align:right;align-self:end}.tp-cd .cd-heading h2{font-size:19px}}
 </style>
-
-<div class="stats-page">
-
-    <div class="stats-hero">
-        <h1>🏆 Championship Duplas</h1>
-        <p>Estatísticas históricas dos jogadores do Championship Duplas.</p>
-    </div>
-
-    <div class="cards-resumo">
-
-        <div class="card-resumo">
-            <div class="card-numero">{{ total_jogadores }}</div>
-            <div class="card-label">Jogadores</div>
-        </div>
-
-        <div class="card-resumo">
-            <div class="card-numero">{{ campeoes_diferentes }}</div>
-            <div class="card-label">Campeões diferentes</div>
-        </div>
-
-        <div class="card-resumo">
-            <div class="card-numero">{{ jogadores_mais_100_vitorias }}</div>
-            <div class="card-label">
-                Jogadores com<br>100+ vitórias
-            </div>
-        </div>
-
-        <div class="card-resumo">
-            <div class="card-numero">
-                {% if melhor_aproveitamento %}
-                    {{ melhor_aproveitamento.aproveitamento }}%
-                {% else %}
-                    0%
-                {% endif %}
-            </div>
-            <div class="card-label">
-                Melhor aproveitamento
-                <br>mín. 50 jogos
-                {% if melhor_aproveitamento %}
-                    <br>{{ melhor_aproveitamento.jogador.nome }}
-                {% endif %}
-            </div>
-        </div>
-
-    </div>
-
-    <div class="filtro-box">
-        <input
-            type="text"
-            id="pesquisaJogador"
-            class="filtro-input"
-            placeholder="🔎 Procurar jogador..."
-        >
-    </div>
-
-    <div class="tabela-card">
-
-        <div class="tabela-header">
-            Ranking histórico dos jogadores
-        </div>
-
-        <table>
-            <thead>
-                <tr>
-                    <th>#</th>
-                    <th>Jogador</th>
-                    <th>J</th>
-                    <th>V</th>
-                    <th>D</th>
-                    <th>Aprov.</th>
-                    <th>Títulos</th>
-                    <th class="hide-mobile">Vices</th>
-                    <th class="hide-mobile">Semis</th>
-                </tr>
-            </thead>
-
-            <tbody id="tabelaJogadores">
-                {% for item in estatisticas %}
-                    <tr class="linha-jogador">
-                        <td class="posicao">
-                            {% if forloop.counter == 1 %}
-                                🥇
-                            {% elif forloop.counter == 2 %}
-                                🥈
-                            {% elif forloop.counter == 3 %}
-                                🥉
-                            {% else %}
-                                {{ forloop.counter }}
-                            {% endif %}
-                        </td>
-
-                        <td class="nome">
-                            {{ item.jogador.nome }}
-                        </td>
-
-                        <td>{{ item.jogos }}</td>
-                        <td>{{ item.vitorias }}</td>
-                        <td>{{ item.derrotas }}</td>
-
-                        <td>
-                            <span class="percentual">{{ item.aproveitamento }}%</span>
-                            <div class="aproveitamento-bar">
-                                <div class="aproveitamento-fill" style="width:{{ item.aproveitamento }}%"></div>
-                            </div>
-                        </td>
-
-                        <td>
-                            <span class="badge-titulo">
-                                🏆 {{ item.titulos }}
-                            </span>
-                        </td>
-
-                        <td class="hide-mobile">{{ item.vices }}</td>
-                        <td class="hide-mobile">{{ item.semifinais }}</td>
-                    </tr>
-                {% empty %}
-                    <tr>
-                        <td colspan="9">Nenhuma estatística encontrada.</td>
-                    </tr>
-                {% endfor %}
-            </tbody>
-        </table>
-
-    </div>
-
-</div>
-
+<main class="tp-cd">
+<section class="cd-hero">
+<div class="cd-eyebrow">TÊNIS PANAMBI</div>
+<h1>Championship Duplas</h1>
+<p class="cd-description">Estatísticas históricas · Todas as edições</p>
+<div class="cd-kpis">
+<div class="cd-kpi"><i class="fa-solid fa-users" aria-hidden="true"></i><strong>{{ total_jogadores }}</strong><small>Atletas</small></div>
+<div class="cd-kpi"><i class="fa-solid fa-trophy" aria-hidden="true"></i><strong>{{ campeoes_diferentes }}</strong><small>Campeões diferentes</small></div>
+<div class="cd-kpi"><i class="fa-solid fa-chart-simple" aria-hidden="true"></i><strong>{{ jogadores_mais_100_vitorias }}</strong><small>Atletas com 100+ vitórias</small></div>
+<div class="cd-kpi"><i class="fa-solid fa-bullseye" aria-hidden="true"></i><strong>{% if melhor_aproveitamento %}{{ melhor_aproveitamento.aproveitamento|floatformat:1 }}%{% else %}—{% endif %}</strong><small>Melhor aproveitamento</small><em>{% if melhor_aproveitamento %}{{ melhor_aproveitamento.jogador.nome }} · {% endif %}mín. 50 jogos</em></div>
+</div></section>
+{% if estatisticas %}
+<div class="cd-heading"><h2><i class="fa-solid fa-trophy" aria-hidden="true"></i> Destaques históricos</h2></div>
+<section class="cd-spotlights">
+{% for r in estatisticas|slice:":3" %}
+{% url 'perfil_atleta_publico' r.jogador.pk as perfil_url %}
+<article class="cd-spot {% if forloop.first %}gold{% endif %}">
+<span class="cd-tag">{{ forloop.counter }}º NO RANKING HISTÓRICO</span>
+<div class="cd-person">{% if r.jogador.foto %}<img class="cd-photo" src="{{ r.jogador.foto.url }}" alt="">{% else %}<span class="cd-photo" aria-hidden="true"><i class="fa-solid fa-user"></i></span>{% endif %}<div><b>{% if perfil_url and r.jogos > 0 %}<a href="{{ perfil_url }}#champ">{{ r.jogador.nome }}</a>{% else %}{{ r.jogador.nome }}{% endif %}</b><span class="cd-val">{{ r.titulos }} <small>título{{ r.titulos|pluralize }}</small></span></div></div>
+<p>{{ r.vitorias }} vitórias · {{ r.jogos }} jogos · {{ r.aproveitamento|floatformat:1 }}%</p></article>
+{% endfor %}
+{% if melhor_aproveitamento %}{% with r=melhor_aproveitamento %}
+{% url 'perfil_atleta_publico' r.jogador.pk as perfil_url %}
+<article class="cd-spot efficiency">
+<span class="cd-tag">MELHOR APROVEITAMENTO</span>
+<div class="cd-person">{% if r.jogador.foto %}<img class="cd-photo" src="{{ r.jogador.foto.url }}" alt="">{% else %}<span class="cd-photo" aria-hidden="true"><i class="fa-solid fa-user"></i></span>{% endif %}<div><b>{% if perfil_url %}<a href="{{ perfil_url }}#champ">{{ r.jogador.nome }}</a>{% else %}{{ r.jogador.nome }}{% endif %}</b><span class="cd-val">{{ r.aproveitamento|floatformat:1 }}%</span></div></div>
+<p>{{ r.vitorias }} vitórias · {{ r.derrotas }} derrotas · mín. 50 jogos</p></article>
+{% endwith %}{% endif %}
+</section>{% endif %}
+<section class="cd-board">
+<div class="cd-heading"><h2><i class="fa-solid fa-ranking-star" aria-hidden="true"></i> Ranking histórico dos atletas</h2><small data-cd-count aria-live="polite">{{ total_jogadores }} atletas</small></div>
+<div class="cd-toolbar"><div class="cd-field cd-search"><label for="cd-search">Pesquisar atleta</label><input id="cd-search" type="search" placeholder="Digite o nome do jogador"></div>
+<div class="cd-field"><label for="cd-sort">Ordenar por</label><select id="cd-sort"><option value="rank">Classificação histórica (títulos)</option><option value="jogos">Jogos disputados</option><option value="vitorias">Vitórias</option><option value="aprov">Aproveitamento (mín. 50 jogos)</option><option value="vices">Vice-campeonatos</option><option value="semis">Semifinais</option></select></div></div>
+<div class="cd-wrap"><table aria-label="Estatísticas históricas do Championship Duplas"><thead><tr><th>#</th><th>Atleta</th><th>J</th><th>V</th><th>D</th><th>Aprov.</th><th>Títulos</th><th>Vices</th><th>Semis</th><th>Perfil</th></tr></thead><tbody data-cd-rows>
+{% for r in estatisticas %}
+{% url 'perfil_atleta_publico' r.jogador.pk as perfil_url %}
+<tr data-rank="{{ forloop.counter|unlocalize }}" data-name="{{ r.jogador.nome }}" data-jogos="{{ r.jogos|unlocalize }}" data-vitorias="{{ r.vitorias|unlocalize }}" data-aprov="{{ r.aproveitamento|unlocalize }}" data-vices="{{ r.vices|unlocalize }}" data-semis="{{ r.semifinais|unlocalize }}">
+<td class="cd-rank cd-ranked-{{ forloop.counter }}" data-cd-pos>{{ forloop.counter }}</td>
+<td class="cd-name">{% if perfil_url and r.jogos > 0 %}<a class="cd-player" href="{{ perfil_url }}#champ">{% else %}<div class="cd-player">{% endif %}{% if r.jogador.foto %}<img class="cd-photo" src="{{ r.jogador.foto.url }}" loading="lazy" alt="">{% else %}<span class="cd-photo" aria-hidden="true"><i class="fa-solid fa-user"></i></span>{% endif %}<span>{{ r.jogador.nome }}</span>{% if perfil_url and r.jogos > 0 %}</a>{% else %}</div>{% endif %}</td>
+<td data-label="Jogos" class="cd-strong">{{ r.jogos }}</td><td data-label="Vitórias" class="cd-win">{{ r.vitorias }}</td><td data-label="Derrotas" class="cd-loss">{{ r.derrotas }}</td>
+<td data-label="Aprov."><div class="cd-performance">{{ r.aproveitamento|floatformat:1 }}%<div class="cd-bar" aria-hidden="true"><span class="{% if r.aproveitamento >= 70 %}excelente{% elif r.aproveitamento >= 60 %}bom{% elif r.aproveitamento >= 50 %}medio{% elif r.aproveitamento >= 40 %}baixo{% else %}critico{% endif %}" style="width:{% widthratio r.vitorias r.jogos 100 %}%"></span></div></div></td>
+<td data-label="Títulos">{% if r.titulos %}<span class="cd-trophy"><i class="fa-solid fa-trophy" aria-hidden="true"></i>{{ r.titulos }}</span>{% else %}<span class="cd-zero">0</span>{% endif %}</td><td data-label="Vices">{{ r.vices }}</td><td data-label="Semis">{{ r.semifinais }}</td>
+<td class="cd-action">{% if perfil_url and r.jogos > 0 %}<a class="cd-history" href="{{ perfil_url }}#champ">Ver jogos →</a>{% else %}<span class="cd-zero">—</span>{% endif %}</td></tr>
+{% endfor %}
+</tbody></table></div>
+<p class="cd-empty" data-cd-empty {% if estatisticas %}hidden{% endif %}>Nenhum atleta encontrado.</p>
+<p class="cd-note">J: jogos · V: vitórias · D: derrotas. Os totais incluem o histórico individual das edições anteriores. No perfil público, os confrontos detalhados correspondem às partidas cadastradas no sistema.</p>
+</section>
+</main>
 <script>
-const pesquisa = document.getElementById("pesquisaJogador");
-
-if(pesquisa){
-    pesquisa.addEventListener("keyup", function(){
-        let texto = this.value.toLowerCase();
-        let linhas = document.querySelectorAll(".linha-jogador");
-
-        linhas.forEach(function(linha){
-            let jogador = linha.querySelector(".nome").innerText.toLowerCase();
-
-            if(jogador.indexOf(texto) > -1){
-                linha.style.display = "";
-            }else{
-                linha.style.display = "none";
-            }
-        });
-    });
-}
+(()=>{
+ const root=document.querySelector('.tp-cd');if(!root)return;
+ const body=root.querySelector('[data-cd-rows]'),rows=Array.from(body.querySelectorAll('tr')),search=root.querySelector('#cd-search'),sort=root.querySelector('#cd-sort');
+ const normalize=s=>s.normalize('NFD').replace(/[\u0300-\u036f]/g,'').toLowerCase().trim();
+ const num=(r,k)=>Number(r.dataset[k]);
+ function update(){
+   const key=sort.value,q=normalize(search.value);
+   const ordered=rows.slice().sort((a,b)=>{
+     if(key==='aprov'){
+       const eligible=Number(num(b,'jogos')>=50)-Number(num(a,'jogos')>=50);
+       if(eligible)return eligible;
+     }
+     return (key==='rank'?num(a,'rank')-num(b,'rank'):num(b,key)-num(a,key))||num(a,'rank')-num(b,'rank');
+   });
+   let count=0;
+   ordered.forEach((r,i)=>{
+     const pos=r.querySelector('[data-cd-pos]');pos.textContent=i+1;pos.className='cd-rank cd-ranked-'+(i+1);
+     r.hidden=!normalize(r.dataset.name).includes(q);
+     if(!r.hidden)count++;
+     body.appendChild(r);
+   });
+   root.querySelector('[data-cd-count]').textContent=count+' '+(count===1?'atleta':'atletas');
+   root.querySelector('[data-cd-empty]').hidden=count>0;
+ }
+ search.addEventListener('input',update);sort.addEventListener('change',update);
+})();
 </script>
-
 {% endblock %}
