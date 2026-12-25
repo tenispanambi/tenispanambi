@@ -1,0 +1,104 @@
+{% extends 'base/base.html' %}
+{% block content %}
+<style>
+.tp-profile{--ink:#0b2636;--lime:#d5fa32;--soft:#f0f5f5;--muted:#526874;max-width:1240px;margin:0 auto 40px;color:var(--ink);font-family:Arial,Helvetica,sans-serif}
+.tp-profile *{box-sizing:border-box}
+.tp-profile a{text-decoration:none;color:inherit}
+.tp-profile .tp-back{display:inline-flex;align-items:center;gap:8px;margin:6px 0 16px;font-size:14px;font-weight:700;color:#315464}
+.tp-profile .tp-hero-p{position:relative;isolation:isolate;overflow:hidden;background:radial-gradient(ellipse at 80% 5%,#2a7373 0,transparent 55%),linear-gradient(125deg,#061b2b,#103f49);border-radius:24px;color:white;padding:clamp(24px,5vw,62px);min-height:280px;display:flex;align-items:center;gap:clamp(20px,4vw,54px);box-shadow:0 16px 35px #092a3822}
+.tp-profile .tp-hero-p:before{content:'';position:absolute;inset:-65% -15% -80% 52%;border:3px solid #b9edb125;transform:rotate(-24deg);background:linear-gradient(90deg,transparent 49.6%,#b9edb125 49.6%,#b9edb125 50.4%,transparent 50.4%),linear-gradient(0deg,transparent 35%,#b9edb125 35%,#b9edb125 36%,transparent 36%,transparent 65%,#b9edb125 65%,#b9edb125 66%,transparent 66%);z-index:-1}
+.tp-profile .tp-portrait{width:clamp(120px,19vw,220px);aspect-ratio:4/5;flex-shrink:0;border-radius:18px;object-fit:cover;border:3px solid var(--lime);box-shadow:8px 8px 0 #d5fa3237;background:#214b56;display:grid;place-items:center;font-size:50px;color:var(--lime)}
+.tp-profile .tp-hero-copy{min-width:0}
+.tp-profile .tp-eyebrow{font-size:11px;letter-spacing:2px;font-weight:800;color:var(--lime);text-transform:uppercase}
+.tp-profile h1{font-size:clamp(32px,5.2vw,70px);line-height:1.02;margin:14px 0 16px;color:white;font-weight:900;letter-spacing:-.045em;overflow-wrap:anywhere}
+.tp-profile .tp-category{display:inline-block;border:1px solid #ffffff50;border-radius:100px;padding:8px 14px;font-size:13px;font-weight:bold}
+.tp-profile .tp-overview{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:12px;margin:18px 0 26px}
+.tp-profile .tp-kpi{background:white;border:1px solid #dce6e7;border-radius:14px;padding:19px;box-shadow:0 5px 15px #0b263609;min-width:0}
+.tp-profile .tp-kpi strong{font-size:clamp(24px,3.5vw,37px);display:block;line-height:1.15;letter-spacing:-1px;font-weight:900}
+.tp-profile .tp-kpi small{font-size:12px;color:var(--muted);display:block;margin-top:7px;font-weight:700}
+.tp-profile .tp-win-num{color:#237342}.tp-profile .tp-loss-num{color:#a83940}
+.tp-profile .tp-controls{display:flex;gap:16px;align-items:center;justify-content:space-between;flex-wrap:wrap;margin:0 0 20px}
+.tp-profile .tp-nav{display:flex;gap:8px;flex-wrap:wrap}
+.tp-profile .tp-nav a{padding:10px 14px;border-radius:8px;font-size:13px;font-weight:700;background:#e8efef;color:#183949}
+.tp-profile .tp-nav a:hover,.tp-profile .tp-nav a:focus-visible{background:#d5fa32}
+.tp-profile .tp-year{display:flex;align-items:center;gap:8px;font-size:13px;font-weight:700}
+.tp-profile .tp-year select,.tp-profile .tp-year button{border:1px solid #c9d8dd;border-radius:8px;padding:9px;background:white;color:var(--ink);font:inherit}
+.tp-profile .tp-year button{background:var(--ink);color:white;cursor:pointer}
+.tp-profile .tp-section{scroll-margin-top:90px;background:white;border:1px solid #dce6e7;border-radius:19px;overflow:hidden;margin:0 0 24px;box-shadow:0 7px 20px #0b263608}
+.tp-profile .tp-section-top{display:flex;gap:20px;justify-content:space-between;align-items:center;padding:22px 26px;color:white;background:linear-gradient(105deg,#102f40,#215464);border-left:5px solid var(--lime)}
+.tp-profile .tp-section-top h2{color:#fff;margin:0 0 5px;font-size:clamp(20px,3vw,30px);letter-spacing:-.5px}
+.tp-profile .tp-section-top small{color:#c2d7da;font-size:12px}
+.tp-profile .tp-pct{font-weight:900;font-size:clamp(22px,3vw,32px);color:var(--lime);text-align:right;white-space:nowrap}
+.tp-profile .tp-pct small{display:block;font-weight:400}
+.tp-profile .tp-body{padding:20px 26px 26px}
+.tp-profile .tp-mini{display:grid;grid-template-columns:repeat(auto-fit,minmax(110px,1fr));gap:10px;margin-bottom:18px}
+.tp-profile .tp-mini .tp-kpi{padding:13px;background:#f4f7f7;box-shadow:none;border:0}
+.tp-profile .tp-mini strong{font-size:25px}
+.tp-profile .tp-bar{display:flex;height:8px;border-radius:8px;overflow:hidden;background:#e6eeee;margin:4px 0 22px}
+.tp-profile .tp-bar span:first-child{background:#2d9855}.tp-profile .tp-bar span:nth-child(2){background:#db6569}
+.tp-profile .tp-relations{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:18px}
+.tp-profile .tp-relations.single{grid-template-columns:1fr}
+.tp-profile .tp-list{min-width:0;border:1px solid #e0e9eb;border-radius:12px;overflow:hidden}
+.tp-profile .tp-list h3{font-size:16px;margin:0;padding:14px 16px;background:#f0f5f5;color:var(--ink);border-bottom:1px solid #e0e9eb}
+.tp-profile .tp-scroll{max-height:430px;overflow:auto;scrollbar-width:thin;scrollbar-color:#9ab1b7 transparent}
+.tp-profile table{width:100%;border-collapse:collapse;font-size:13px;table-layout:fixed}
+.tp-profile th{position:sticky;top:0;z-index:1;background:#fff;color:var(--muted);font-size:11px;text-transform:uppercase;letter-spacing:.4px}
+.tp-profile th,.tp-profile td{padding:10px 9px;text-align:right;border-bottom:1px solid #e7edee}
+.tp-profile th:first-child,.tp-profile td:first-child{text-align:left;width:54%}
+.tp-profile td:nth-child(2),.tp-profile th:nth-child(2){width:18%}
+.tp-profile .tp-person{display:flex;align-items:center;gap:9px;font-weight:700;min-width:0;overflow-wrap:anywhere}
+.tp-profile .tp-person:hover{color:#18743c}
+.tp-profile .tp-thumb{width:36px;height:36px;border-radius:9px;display:grid;place-items:center;object-fit:cover;background:#dce8e9;color:#56717c;flex-shrink:0}
+.tp-profile .tp-number{font-weight:800;font-variant-numeric:tabular-nums}.tp-profile td.tp-win-num,.tp-profile td.tp-loss-num{font-weight:700}
+.tp-profile .tp-empty,.tp-profile .tp-history-note{color:var(--muted);font-size:13px;padding:15px;line-height:1.5;margin:0}
+.tp-profile .tp-history-note{background:#f4f7f7;border-radius:10px;margin-top:16px}
+.tp-profile a:focus-visible,.tp-profile button:focus-visible,.tp-profile select:focus-visible{outline:3px solid #1a8861;outline-offset:3px}
+@media(max-width:780px){.tp-profile .tp-relations{grid-template-columns:1fr}.tp-profile .tp-section-top{padding:18px}.tp-profile .tp-body{padding:15px}.tp-profile .tp-overview{grid-template-columns:repeat(2,1fr)}}
+@media(max-width:480px){.tp-profile .tp-hero-p{border-radius:16px;padding:21px 17px;gap:15px;min-height:190px}.tp-profile .tp-portrait{width:92px;border-radius:12px;font-size:30px}.tp-profile h1{font-size:29px}.tp-profile .tp-eyebrow{font-size:9px;letter-spacing:1px}.tp-profile .tp-kpi{padding:14px}.tp-profile .tp-person{gap:6px}.tp-profile .tp-thumb{width:30px;height:30px}.tp-profile th,.tp-profile td{padding:9px 6px}.tp-profile .tp-nav a{font-size:12px;padding:9px 10px}.tp-profile .tp-mini{grid-template-columns:repeat(2,minmax(0,1fr))}}
+</style>
+<main class="tp-profile">
+<a class="tp-back" href="/">← Página inicial</a>
+<header class="tp-hero-p">
+{% if atleta.foto %}<img class="tp-portrait" src="{{ atleta.foto.url }}" alt="Foto de {{ atleta.nome }}">{% else %}<div class="tp-portrait" aria-hidden="true"><i class="fa-solid fa-user"></i></div>{% endif %}
+<div class="tp-hero-copy">
+<div class="tp-eyebrow">Perfil esportivo · Tênis Panambi</div>
+<h1>{{ atleta.nome }}</h1>
+{% if atleta.categoria %}<span class="tp-category">{{ atleta.get_categoria_display }}</span>{% endif %}
+</div>
+</header>
+<section class="tp-overview" aria-label="Resumo de partidas confirmadas">
+<div class="tp-kpi"><strong>{{ total }}</strong><small>Jogos registrados</small></div>
+<div class="tp-kpi"><strong class="tp-win-num">{{ vitorias }}</strong><small>Vitórias</small></div>
+<div class="tp-kpi"><strong class="tp-loss-num">{{ derrotas }}</strong><small>Derrotas</small></div>
+<div class="tp-kpi"><strong>{{ aproveitamento }}%</strong><small>Aproveitamento</small></div>
+</section>
+<div class="tp-controls"><nav class="tp-nav" aria-label="Modalidades">{% for g in modalidades %}<a href="#{{ g.chave }}">{{ g.titulo }}</a>{% endfor %}</nav>
+<form method="get" class="tp-year"><label for="tp-ano">Período</label><select id="tp-ano" name="ano"><option value="">Todos os anos</option>{% for ano in anos %}<option value="{{ ano }}" {% if ano == ano_selecionado %}selected{% endif %}>{{ ano }}</option>{% endfor %}</select><button type="submit">Filtrar</button></form></div>
+{% for g in modalidades %}
+<section class="tp-section" id="{{ g.chave }}">
+<header class="tp-section-top"><div><h2>{{ g.titulo }}</h2><small>{{ ano_selecionado|default:"Todos os anos" }} · Partidas confirmadas</small></div><div class="tp-pct">{{ g.aproveitamento }}%<small>Aproveitamento</small></div></header>
+<div class="tp-body">
+<div class="tp-mini">
+<div class="tp-kpi"><strong>{{ g.jogos }}</strong><small>Jogos</small></div>
+<div class="tp-kpi"><strong class="tp-win-num">{{ g.vitorias }}</strong><small>Vitórias</small></div>
+<div class="tp-kpi"><strong class="tp-loss-num">{{ g.derrotas }}</strong><small>Derrotas</small></div>
+<div class="tp-kpi"><strong>{{ g.pessoas }}</strong><small>Atletas diferentes</small></div>
+{% if g.chave != 'simples' %}<div class="tp-kpi"><strong>{{ g.total_parceiros }}</strong><small>Parceiros</small></div><div class="tp-kpi"><strong>{{ g.total_adversarios }}</strong><small>Adversários</small></div>{% endif %}
+</div>
+{% if g.jogos %}<div class="tp-bar" aria-label="{{ g.aproveitamento }}% de vitórias"><span style="width:{{ g.aproveitamento }}%"></span><span style="flex:1"></span></div>{% endif %}
+<div class="tp-relations {% if g.chave == 'simples' %}single{% endif %}">
+{% for lista in g.listas %}
+<div class="tp-list"><h3>{{ lista.titulo }} ({{ lista.linhas|length }})</h3>
+{% if lista.linhas %}<div class="tp-scroll"><table><thead><tr><th>Atleta</th><th>Jogos</th><th>V</th><th>D</th></tr></thead><tbody>
+{% for r in lista.linhas %}<tr>
+<td><a class="tp-person" href="{% url 'perfil_atleta_publico' r.jogador.pk %}{% if ano_selecionado %}?ano={{ ano_selecionado }}{% endif %}#{{ g.chave }}">{% if r.jogador.foto %}<img class="tp-thumb" src="{{ r.jogador.foto.url }}" loading="lazy" alt="">{% else %}<span class="tp-thumb" aria-hidden="true"><i class="fa-solid fa-user"></i></span>{% endif %}<span>{{ r.jogador.nome }}</span></a></td>
+<td class="tp-number">{{ r.jogos }}</td><td class="tp-win-num">{{ r.vitorias }}</td><td class="tp-loss-num">{{ r.derrotas }}</td></tr>{% endfor %}
+</tbody></table></div>{% else %}<p class="tp-empty">Nenhum atleta registrado neste período.</p>{% endif %}</div>
+{% endfor %}
+</div>
+{% if g.chave == 'champ' and historico %}<p class="tp-history-note">Histórico anterior: {{ historico }} jogos cadastrados como total individual, sem identificação das partidas. Esses registros não entram nas contagens de confrontos acima.</p>{% endif %}
+</div>
+</section>
+{% endfor %}
+</main>
+{% endblock %}
