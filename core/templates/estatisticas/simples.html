@@ -24,7 +24,7 @@
 <div class="ts-kpi"><i class="fa-solid fa-users" aria-hidden="true"></i><strong>{{ total_jogadores }}</strong><small>Atletas</small></div>
 <div class="ts-kpi"><i class="fa-solid fa-chart-simple" aria-hidden="true"></i><strong>{{ total_jogos }}</strong><small>Partidas disputadas</small></div>
 <div class="ts-kpi"><i class="fa-solid fa-trophy" aria-hidden="true"></i><strong>{% if mais_vitorias %}{{ mais_vitorias.vitorias }}{% else %}—{% endif %}</strong><small>Mais vitórias</small>{% if mais_vitorias %}<em>{{ mais_vitorias.jogador.nome }}</em>{% endif %}</div>
-<div class="ts-kpi"><i class="fa-solid fa-bullseye" aria-hidden="true"></i><strong>{% if melhor_aproveitamento %}{{ melhor_aproveitamento.aproveitamento|floatformat:1 }}%{% else %}—{% endif %}</strong><small>Melhor aproveitamento</small><em>{% if melhor_aproveitamento %}{{ melhor_aproveitamento.jogador.nome }} · {% endif %}mín. 5 jogos</em></div>
+<div class="ts-kpi"><i class="fa-solid fa-bullseye" aria-hidden="true"></i><strong>{% if melhor_aproveitamento %}{{ melhor_aproveitamento.aproveitamento|floatformat:1 }}%{% else %}—{% endif %}</strong><small>Melhor aproveitamento</small><em>{% if melhor_aproveitamento %}{{ melhor_aproveitamento.jogador.nome }} · {% endif %}mín. 15 jogos</em></div>
 </div></section>
 {% if destaques %}
 <div class="ts-heading"><h2><i class="fa-solid fa-bolt" aria-hidden="true"></i> Destaques em quadra</h2></div>
@@ -41,7 +41,7 @@
 <a class="ts-spot efficiency" href="{{ perfil_url|default:historico_url }}{% if perfil_url %}{% if ano_selecionado %}?ano={{ ano_selecionado }}{% endif %}#simples{% endif %}">
 <span class="ts-tag">MELHOR APROVEITAMENTO</span>
 <div class="ts-spot-person">{% if r.jogador.foto %}<img class="ts-photo" src="{{ r.jogador.foto.url }}" alt="">{% else %}<span class="ts-photo" aria-hidden="true"><i class="fa-solid fa-user"></i></span>{% endif %}<div><b>{{ r.jogador.nome }}</b><span class="ts-val">{{ r.aproveitamento|floatformat:1 }}%</span></div></div>
-<p>{{ r.vitorias }} vitórias · {{ r.derrotas }} derrotas · mín. 5 jogos</p></a>
+<p>{{ r.vitorias }} vitórias · {{ r.derrotas }} derrotas · mín. 15 jogos</p></a>
 {% endwith %}{% endif %}
 </section>{% endif %}
 <section class="ts-board">
@@ -49,7 +49,7 @@
 <div class="ts-toolbar">
 <div class="ts-field ts-search"><label for="ts-search">Pesquisar atleta</label><input id="ts-search" type="search" placeholder="Digite o nome do jogador"></div>
 <form method="get" class="ts-period"><div class="ts-field"><label for="ts-year">Período</label><select name="ano" id="ts-year"><option value="">Todos os anos</option>{% for a in anos %}<option value="{{ a }}" {% if a == ano_selecionado %}selected{% endif %}>{{ a }}</option>{% endfor %}</select></div><button type="submit">Filtrar</button></form>
-<div class="ts-field"><label for="ts-sort">Ordenar por</label><select id="ts-sort"><option value="rank">Vitórias</option><option value="jogos">Jogos</option><option value="aprov">Aproveitamento (mín. 5 jogos)</option><option value="sets">Sets vencidos</option><option value="games">Games feitos</option><option value="saldo">Saldo de games</option></select></div>
+<div class="ts-field"><label for="ts-sort">Ordenar por</label><select id="ts-sort"><option value="rank">Vitórias</option><option value="jogos">Jogos</option><option value="aprov">Aproveitamento (mín. 15 jogos)</option><option value="sets">Sets vencidos</option><option value="games">Games feitos</option><option value="saldo">Saldo de games</option></select></div>
 </div>
 <div class="ts-wrap"><table aria-label="Estatísticas de simples"><thead><tr><th>#</th><th>Atleta</th><th>J</th><th>V</th><th>D</th><th>Aprov.</th><th>Sets +</th><th>Sets −</th><th>Games +</th><th>Games −</th><th>Saldo</th><th>Histórico</th></tr></thead><tbody data-ts-rows>
 {% for r in estatisticas %}
@@ -77,7 +77,7 @@
    const key=sort.value, q=normalize(search.value);
    const ordered=rows.slice().sort((a,b)=>{
      if(key==='aprov'){
-       const eligible=Number(num(b,'jogos')>=5)-Number(num(a,'jogos')>=5);
+       const eligible=Number(num(b,'jogos')>=15)-Number(num(a,'jogos')>=15);
        if(eligible)return eligible;
      }
      return (key==='rank'?num(a,'rank')-num(b,'rank'):num(b,key)-num(a,key))||num(a,'rank')-num(b,'rank');

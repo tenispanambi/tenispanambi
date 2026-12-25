@@ -3182,7 +3182,7 @@ def estatisticas_simples(request):
     estatisticas.sort(key=lambda r: (r['vitorias'], r['aproveitamento'],
                      r['saldo_games'], r['jogos'], r['jogador'].nome), reverse=True)
     mais_vitorias = max(estatisticas, key=lambda r: (r['vitorias'], r['aproveitamento'], r['jogos']), default=None)
-    melhor_aproveitamento = max((r for r in estatisticas if r['jogos'] >= 5),
+    melhor_aproveitamento = max((r for r in estatisticas if r['jogos'] >= 15),
         key=lambda r: (r['aproveitamento'], r['vitorias'], r['saldo_games'], r['jogos']), default=None)
     return render(request, 'estatisticas/simples.html', {
         'estatisticas': estatisticas, 'total_jogadores': len(estatisticas),
