@@ -14,6 +14,16 @@
 <style>
 .tp .tp-event{padding:0;overflow:hidden;display:block}.tp-event-slide{grid-template-columns: minmax(100px, 19%) minmax(0,1fr) auto;gap:22px;min-height:160px;padding:14px 20px 14px 0}.tp-event-logo{height:140px;display:grid;place-items:center;background:#ffffff0c;border-right:2px solid #c8f500;overflow:hidden;padding:10px}.tp-event-logo img{width:100%;height:120px;object-fit:contain}.tp-event-logo i{font-size:48px;color:#c8f500}.tp-event-info h2{font-size:clamp(19px,2.3vw,30px);margin:5px 0}.tp-event-info p{font-size:13px}.tp-event-clock{text-align:center}.tp-event-clock>small{font-weight:bold;letter-spacing:1px}.tp-event-clock .tp-count{margin:7px 0;gap:5px}.tp-event-clock .tp-count div{min-width:48px;padding:7px}.tp-event-clock .tp-count strong{font-size:22px}.tp-event-clock .tp-btn{padding:8px 14px;font-size:12px}.tp-event-nav{align-items:center;margin:0 18px 8px;font-size:12px}.tp-event-nav[hidden],.tp-event-empty[hidden]{display:none!important}.tp-event-empty{padding:20px}.tp-event-empty h2{margin:8px 0}@media(max-width:800px){.tp-event-slide{grid-template-columns:90px minmax(0,1fr);gap:10px;padding:10px}.tp-event-logo{height:100px;border-right:0}.tp-event-logo img{height:80px}.tp-event-clock{grid-column:1/-1;display:flex;align-items:center;justify-content:center;flex-wrap:wrap;gap:8px}.tp-event-clock .tp-count div{min-width:38px;padding:5px}.tp-event-clock .tp-count strong{font-size:18px}}
 </style>
+
+<style>
+.tp .tp-rotating-stat [hidden],.tp .tp-stat-next[hidden]{display:none!important}
+.tp .tp-rotating-stat{min-height:170px}
+.tp .tp-rotating-stat small{overflow-wrap:anywhere}
+.tp .tp-stat-next{position:absolute;top:15px;right:12px;border:1px solid #ffffff40;border-radius:9px;background:#ffffff10;color:#c8f500;width:34px;height:34px;cursor:pointer;display:grid;place-items:center}
+.tp .tp-stat-next i{font-size:12px;padding:0;background:transparent}
+.tp .tp-stat-next:hover,.tp .tp-stat-next:focus-visible{background:#c8f500;color:#041c2c;outline:2px solid #c8f500;outline-offset:2px}
+.tp .tp-stat-next:hover i,.tp .tp-stat-next:focus-visible i{color:#041c2c}
+</style>
 <div class="tp">
 <section class="tp-hero" aria-label="Destaques do portal">
 {% for banner in banners_home %}
@@ -28,8 +38,29 @@
 <div class="tp-stats">
 <div class="tp-stat"><i class="fa-solid fa-users"></i><div><strong>{{ total_jogadores }}</strong><small>Atletas cadastrados</small></div></div>
 <div class="tp-stat"><i class="fa-solid fa-chart-simple"></i><div><strong>{{ total_jogos_geral }}</strong><small>Jogos disputados</small><em>Todas as modalidades</em></div></div>
-<a class="tp-stat" href="{% url 'estatisticas_championship' %}"><i class="fa-solid fa-people-group"></i><div><strong>{{ total_duplas_geral }}</strong><small>Jogos de duplas</small></div></a>
-<div class="tp-stat"><i class="fa-solid fa-bullseye"></i><div><strong>{{ cards_home.placar }}</strong><small>Placar mais comum</small><em>{{ cards_home.frequencia }} sets de duplas</em></div></div>
+<div class="tp-stat tp-rotating-stat" data-tp-match-card>
+<i class="fa-solid fa-people-group" aria-hidden="true"></i>
+{% for modalidade in cards_modalidades %}
+<div data-tp-match-mode="{{ modalidade.tipo }}"{% if not forloop.first %} hidden{% endif %}>
+<strong>{{ modalidade.total }}</strong><small>Jogos · {{ modalidade.titulo }}</small><em>{{ modalidade.periodo }}</em>
+</div>
+{% endfor %}
+<button class="tp-stat-next" type="button" data-tp-stat-next hidden aria-label="Mostrar próxima modalidade e placar" title="Próxima modalidade"><i class="fa-solid fa-chevron-right" aria-hidden="true"></i></button>
+</div>
+<div class="tp-stat tp-rotating-stat" data-tp-score-card>
+<i class="fa-solid fa-bullseye" aria-hidden="true"></i>
+{% for modalidade in cards_modalidades %}
+<div data-tp-score-mode="{{ modalidade.tipo }}"{% if not forloop.first %} hidden{% endif %}>
+{% for resultado in modalidade.placares %}
+<div data-tp-score-item{% if not forloop.first %} hidden{% endif %}>
+<strong>{{ resultado.placar }}</strong><small>Placares · {{ modalidade.titulo }}</small><em>{{ resultado.frequencia }} set{{ resultado.frequencia|pluralize }} com este placar</em>
+</div>
+{% empty %}
+<div data-tp-score-item><strong>—</strong><small>Placares · {{ modalidade.titulo }}</small><em>Sem sets registrados</em></div>
+{% endfor %}
+</div>
+{% endfor %}
+</div>
 {% if cards_home.champ and cards_home.rodada %}<a class="tp-stat" href="{% url 'detalhe_torneio' cards_home.champ.id %}"><i class="fa-solid fa-calendar-days"></i><div><strong>{{ cards_home.jogos_rodada }}</strong><small>Jogos da última rodada</small><em>{{ cards_home.rodada }}ª rodada · {{ cards_home.champ.edicao }}ª edição</em></div></a>{% else %}<div class="tp-stat"><i class="fa-solid fa-calendar-days"></i><div><strong>—</strong><small>Última rodada</small><em>Sem rodada confirmada</em></div></div>{% endif %}
 {% if cards_home.champ %}<a class="tp-stat" href="{% url 'detalhe_torneio' cards_home.champ.id %}"><i class="fa-solid fa-trophy"></i><div><strong>{{ cards_home.jogos_champ }}</strong><small>{% if cards_home.ativo %}Championship atual{% else %}Último Championship{% endif %}</small><em>{{ cards_home.champ.edicao }}ª edição</em></div></a>{% else %}<a class="tp-stat" href="{% url 'torneios_historico' %}"><i class="fa-solid fa-trophy"></i><div><strong>{{ total_encerrados }}</strong><small>Torneios encerrados</small></div></a>{% endif %}
 </div></section>
@@ -56,5 +87,42 @@
 (()=>{const root=document.querySelector('.tp');const slides=[...root.querySelectorAll('.tp-slide')],dots=[...root.querySelectorAll('.tp-dots button')];let current=0,timer;function show(n){current=(n+slides.length)%slides.length;slides.forEach((s,i)=>s.hidden=i!==current);dots.forEach((d,i)=>d.setAttribute('aria-current',String(i===current)))}function stop(){clearInterval(timer)}function play(){stop();if(slides.length>1&&!matchMedia('(prefers-reduced-motion: reduce)').matches)timer=setInterval(()=>show(current+1),5000)}if(slides.length>1){root.querySelector('.tp-prev').onclick=()=>{show(current-1);play()};root.querySelector('.tp-next').onclick=()=>{show(current+1);play()};dots.forEach((d,i)=>d.onclick=()=>{show(i);play()});const hero=root.querySelector('.tp-hero');hero.addEventListener('mouseenter',stop);hero.addEventListener('mouseleave',play);hero.addEventListener('focusin',stop);hero.addEventListener('focusout',play);play()}root.querySelectorAll('[data-rank]').forEach(b=>b.addEventListener('click',()=>{root.querySelectorAll('[data-rank]').forEach(x=>x.setAttribute('aria-selected',String(x===b)));root.querySelectorAll('[data-ranking]').forEach(x=>x.hidden=x.dataset.ranking!==b.dataset.rank)}))})();
 </script><script>
 (()=>{const root=document.querySelector('.tp');const all=[...root.querySelectorAll('.tp-event-slide')];const nav=root.querySelector('.tp-event-nav'),empty=root.querySelector('.tp-event-empty'),page=root.querySelector('[data-event-page]');let current=null,live=[],timer;function show(e){current=e;all.forEach(x=>x.hidden=x!==e);empty.hidden=live.length>0;nav.hidden=live.length<2;page.textContent=e?`${live.indexOf(e)+1} / ${live.length}`:''}function random(){const options=live.filter(e=>e!==current);show(options.length?options[Math.floor(Math.random()*options.length)]:live[0]||null)}function tick(){live=all.filter(e=>Date.parse(e.querySelector('[data-start]').dataset.start)>Date.now());for(const e of live){const el=e.querySelector('[data-start]');let s=Math.max(0,Math.ceil((Date.parse(el.dataset.start)-Date.now())/1000));const v=[Math.floor(s/86400),Math.floor(s/3600)%24,Math.floor(s/60)%60,s%60];el.querySelectorAll('strong').forEach((x,i)=>x.textContent=String(v[i]).padStart(2,'0'))}if(!live.includes(current))random();else show(current)}function play(){clearInterval(timer);if(!matchMedia('(prefers-reduced-motion: reduce)').matches)timer=setInterval(()=>{tick();random()},8000)}function step(d){tick();if(live.length)show(live[(live.indexOf(current)+d+live.length)%live.length]);play()}root.querySelector('[data-event-prev]').onclick=()=>step(-1);root.querySelector('[data-event-next]').onclick=()=>step(1);tick();play();setInterval(tick,1000);root.querySelectorAll('[data-activity]').forEach(b=>b.onclick=()=>{root.querySelectorAll('[data-activity]').forEach(x=>x.setAttribute('aria-selected',String(x===b)));root.querySelectorAll('[data-group]').forEach(x=>x.hidden=x.dataset.group!==b.dataset.activity)})})();
+</script>
+<script>
+(() => {
+    const root = document.querySelector('.tp-numbers');
+    if (!root) return;
+    const matches = [...root.querySelectorAll('[data-tp-match-mode]')];
+    const scores = [...root.querySelectorAll('[data-tp-score-mode]')];
+    const next = root.querySelector('[data-tp-stat-next]');
+    if (!matches.length || matches.length !== scores.length || !next) return;
+    const scoreItems = scores.map(group => [...group.querySelectorAll('[data-tp-score-item]')]);
+    const positions = scores.map(() => 0);
+    let current = 0;
+    let timer;
+    const reducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)');
+    function show() {
+        matches.forEach((item, i) => item.hidden = i !== current);
+        scores.forEach((item, i) => item.hidden = i !== current);
+        scoreItems[current].forEach((item, i) => item.hidden = i !== positions[current]);
+    }
+    function advance() {
+        const length = scoreItems[current].length;
+        if (length) positions[current] = (positions[current] + 1) % length;
+        current = (current + 1) % matches.length;
+        show();
+    }
+    function stop() { clearInterval(timer); }
+    function play() {
+        stop();
+        if (!reducedMotion.matches && !document.hidden) timer = setInterval(advance, 5000);
+    }
+    next.hidden = false;
+    next.addEventListener('click', () => { advance(); play(); });
+    document.addEventListener('visibilitychange', play);
+    if (reducedMotion.addEventListener) reducedMotion.addEventListener('change', play);
+    show();
+    play();
+})();
 </script>
 {% endblock %}
