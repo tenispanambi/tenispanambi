@@ -1,0 +1,7 @@
+{% if atleta %}{% url 'perfil_atleta_publico' atleta.pk as perfil_href %}{% endif %}
+{% if perfil_href %}<a class="hof-athlete" href="{{ perfil_href }}#champ">{% else %}<div class="hof-athlete">{% endif %}
+  <div class="hof-avatar">
+    {% if atleta and atleta.foto %}<img src="{{ atleta.foto.url }}" alt="" width="90" height="90" loading="lazy" decoding="async">{% else %}<i class="fa-solid fa-user" aria-hidden="true"></i>{% endif %}
+  </div>
+  <strong>{{ nome|default:"—" }}</strong>
+{% if perfil_href %}</a>{% else %}</div>{% endif %}

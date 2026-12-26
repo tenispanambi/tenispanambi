@@ -1,0 +1,1 @@
+{% if atleta %}{% url 'perfil_atleta_publico' atleta.pk as perfil_href %}{% endif %}{% if perfil_href %}<a href="{{ perfil_href }}#champ">{{ nome|default:"—" }}</a>{% else %}{{ nome|default:"—" }}{% endif %}

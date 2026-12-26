@@ -1,0 +1,9 @@
+<article class="hof-final hof-cat-{{ final.categoria }}" data-hof-final data-edition="{{ final.edicao }}" data-year="{{ final.data_final|date:'Y' }}" data-category="{{ final.categoria }}" data-date="{{ final.data_final|date:'Y-m-d' }}">
+  <div class="hof-final-edition"><strong>{{ final.edicao }}ª edição</strong><span>{{ final.data_final|date:"Y" }}</span></div>
+  <span class="hof-category-badge" aria-label="Categoria {{ final.categoria }}">{{ final.categoria }}</span>
+  <div class="hof-final-main">
+    <div class="hof-final-winners">{% include 'jogador/mural/nome.html' with atleta=final.campeao_1_jogador nome=final.campeao_1 %} e {% include 'jogador/mural/nome.html' with atleta=final.campeao_2_jogador nome=final.campeao_2 %}</div>
+    <div class="hof-final-runners">Vice: {% include 'jogador/mural/nome.html' with atleta=final.finalista_1_jogador nome=final.finalista_1 %} e {% include 'jogador/mural/nome.html' with atleta=final.finalista_2_jogador nome=final.finalista_2 %}</div>
+    <div class="hof-final-meta"><span class="hof-final-score">{{ final.placar|default:"—" }}</span><time datetime="{{ final.data_final|date:'Y-m-d' }}">{{ final.data_final|date:"d/m/Y" }}</time></div>
+  </div>
+</article>

@@ -1,527 +1,61 @@
 {% extends 'base/base.html' %}
-
+{% load static %}
 {% block content %}
-
-<style>
-    .mural-page{
-        max-width:1600px;
-        margin:0 auto;
-        padding:24px;
-        color:#0f172a;
-    }
-
-    .mural-hero{
-        position:relative;
-        overflow:hidden;
-        border-radius:34px;
-        padding:42px 38px;
-        margin-bottom:28px;
-        color:white;
-        background:
-            radial-gradient(circle at 90% 20%, rgba(132,204,22,.32), transparent 18%),
-            linear-gradient(135deg,#031b2f,#052e16 45%,#0b4d91);
-        box-shadow:0 18px 40px rgba(0,0,0,.22);
-    }
-
-    .mural-hero::after{
-        content:'🎾';
-        position:absolute;
-        right:34px;
-        top:18px;
-        font-size:110px;
-        opacity:.18;
-        transform:rotate(-18deg);
-    }
-
-    .hero-kicker{
-        color:#a3e635;
-        font-weight:900;
-        letter-spacing:2px;
-        font-size:13px;
-        margin-bottom:10px;
-    }
-
-    .mural-hero h1{
-        margin:0;
-        font-size:clamp(38px,7vw,76px);
-        line-height:1;
-        font-weight:1000;
-        text-transform:uppercase;
-        font-style:italic;
-    }
-
-    .mural-hero h1 span{
-        color:#a3e635;
-    }
-
-    .mural-hero p{
-        margin:14px 0 0;
-        font-size:clamp(16px,3vw,24px);
-        color:#dbeafe;
-    }
-
-    .categoria-row{
-        display:grid;
-        grid-template-columns:170px 1fr;
-        gap:14px;
-        margin-bottom:16px;
-    }
-
-    .categoria-badge{
-        min-height:230px;
-        border-radius:26px;
-        padding:20px;
-        display:flex;
-        flex-direction:column;
-        align-items:center;
-        justify-content:center;
-        text-align:center;
-        color:white;
-        box-shadow:0 12px 26px rgba(0,0,0,.18);
-        border:2px solid rgba(255,255,255,.18);
-    }
-
-    .categoria-badge .label{
-        font-size:15px;
-        letter-spacing:1px;
-        font-weight:900;
-        text-transform:uppercase;
-        opacity:.9;
-    }
-
-    .categoria-badge .letra{
-        width:96px;
-        height:96px;
-        margin:14px 0;
-        border-radius:26px;
-        display:flex;
-        align-items:center;
-        justify-content:center;
-        font-size:60px;
-        font-weight:1000;
-        border:3px solid currentColor;
-        background:rgba(255,255,255,.08);
-    }
-
-    .categoria-badge .sub{
-        font-size:13px;
-        font-weight:900;
-        opacity:.9;
-        text-transform:uppercase;
-    }
-
-    .cat-a{
-        background:linear-gradient(180deg,#0b1f44,#052e16);
-        color:#facc15;
-    }
-
-    .cat-b{
-        background:linear-gradient(180deg,#0f172a,#334155);
-        color:#cbd5e1;
-    }
-
-    .cat-c{
-        background:linear-gradient(180deg,#1f1308,#7c2d12);
-        color:#fb923c;
-    }
-
-    .campeoes-track{
-        display:grid;
-        grid-template-columns:repeat(auto-fit,minmax(280px,1fr));
-        gap:12px;
-    }
-
-    .champ-card{
-        position:relative;
-        background:white;
-        border-radius:22px;
-        padding:20px;
-        min-height:230px;
-        box-shadow:0 10px 26px rgba(15,23,42,.12);
-        border:1px solid #e5e7eb;
-        overflow:hidden;
-    }
-
-    .champ-card::before{
-        content:'';
-        position:absolute;
-        top:0;
-        right:0;
-        width:68px;
-        height:68px;
-        background:linear-gradient(135deg,#facc15,#f97316);
-        clip-path:polygon(100% 0,0 0,100% 100%);
-    }
-
-    .champ-card::after{
-        content:'🏆';
-        position:absolute;
-        top:8px;
-        right:8px;
-        font-size:20px;
-    }
-
-    .champ-top{
-        display:flex;
-        justify-content:space-between;
-        align-items:flex-start;
-        gap:12px;
-        margin-bottom:14px;
-        padding-right:34px;
-    }
-
-    .edicao{
-        color:#0b1f44;
-        font-size:24px;
-        font-weight:1000;
-        text-transform:uppercase;
-    }
-
-    .date-pill{
-        background:#eef2ff;
-        color:#0b1f44;
-        border-radius:999px;
-        padding:7px 10px;
-        font-size:12px;
-        font-weight:900;
-        white-space:nowrap;
-    }
-
-    .small-label{
-        font-size:12px;
-        color:#64748b;
-        font-weight:900;
-        text-transform:uppercase;
-        letter-spacing:.4px;
-        margin-bottom:6px;
-    }
-
-    .champions{
-        color:#078a2f;
-        font-size:22px;
-        line-height:1.12;
-        font-weight:1000;
-        margin-bottom:14px;
-    }
-
-    .score-area{
-        margin:10px 0 14px;
-    }
-
-    .score-list{
-        display:flex;
-        flex-wrap:wrap;
-        gap:8px;
-    }
-
-    .score-chip{
-        background:#eef2f7;
-        color:#0b1f44;
-        border-radius:9px;
-        padding:5px 10px;
-        font-size:23px;
-        line-height:1;
-        font-weight:1000;
-    }
-
-    .vice-box{
-        background:#fff7ed;
-        border-radius:16px;
-        padding:12px;
-        margin-top:8px;
-    }
-
-    .vice-names{
-        color:#ea580c;
-        font-size:18px;
-        line-height:1.12;
-        font-weight:1000;
-    }
-
-    .empty-card{
-        background:white;
-        border-radius:22px;
-        padding:30px;
-        color:#64748b;
-        box-shadow:0 10px 26px rgba(15,23,42,.08);
-    }
-
-    .mural-footer{
-        text-align:center;
-        margin-top:26px;
-        color:#0b1f44;
-        font-weight:900;
-        font-size:17px;
-    }
-
-    .mural-footer span{
-        color:#65a30d;
-    }
-
-    @media(max-width:900px){
-        .categoria-row{
-            grid-template-columns:1fr;
-        }
-
-        .categoria-badge{
-            min-height:auto;
-            flex-direction:row;
-            justify-content:flex-start;
-            gap:16px;
-        }
-
-        .categoria-badge .letra{
-            width:70px;
-            height:70px;
-            font-size:42px;
-            margin:0;
-        }
-    }
-
-    @media(max-width:600px){
-        .mural-page{
-            padding:14px;
-        }
-
-        .mural-hero{
-            padding:28px 22px;
-            border-radius:26px;
-        }
-
-        .champ-card{
-            min-height:auto;
-        }
-
-        .edicao{
-            font-size:21px;
-        }
-
-        .champions{
-            font-size:20px;
-        }
-
-        .score-chip{
-            font-size:20px;
-        }
-    }
-</style>
-
-<div class="mural-page">
-
-    <div class="mural-hero">
-        <div class="hero-kicker">CHAMPIONSHIP DUPLAS</div>
-        <h1>Mural dos <span>Campeões</span></h1>
-        <p>Cada edição, uma história. Cada dupla, um legado.</p>
+<link rel="stylesheet" href="{% static 'mural_campeoes/mural.css' %}">
+<main class="tp-hof" data-hof>
+  <section class="hof-hero" aria-labelledby="hof-title">
+    <img class="hof-hero-image" src="{% static 'mural_campeoes/hero.webp' %}" alt="" fetchpriority="high">
+    <div class="hof-hero-content">
+      <p class="hof-kicker">CHAMPIONSHIP DUPLAS</p>
+      <h1 id="hof-title">HALL DA FAMA</h1>
+      <h2>Mural dos Campeões</h2>
+      <p class="hof-tagline">Cada edição, uma história. Cada dupla, um legado.</p>
+      <div class="hof-metrics" aria-label="Histórico do torneio">
+        <div><i class="fa-solid fa-calendar-days" aria-hidden="true"></i><strong data-hof-editions>—</strong><span>edições</span></div>
+        <div><i class="fa-solid fa-users" aria-hidden="true"></i><strong data-hof-categories>—</strong><span>categorias</span></div>
+        <div><i class="fa-solid fa-flag" aria-hidden="true"></i><span>desde</span><strong data-hof-since>—</strong></div>
+      </div>
     </div>
+  </section>
 
-    <div class="categoria-row">
-
-        <div class="categoria-badge cat-a">
-            <div>
-                <div class="label">Categoria</div>
-                <div class="letra">A</div>
-                <div class="sub">Elite</div>
-            </div>
-        </div>
-
-        <div class="campeoes-track">
-
-            {% for item in campeoes_a %}
-
-                <div class="champ-card">
-
-                    <div class="champ-top">
-                        <div class="edicao">
-                            {{ item.edicao }}ª edição
-                        </div>
-
-                        <div class="date-pill">
-                            📅 {{ item.data_final|date:"d/m/Y" }}
-                        </div>
-                    </div>
-
-                    <div class="small-label">Campeões</div>
-
-                    <div class="champions">
-                        {{ item.campeao_1 }}<br>
-                        {{ item.campeao_2 }}
-                    </div>
-
-                    <div class="score-area">
-                        <div class="small-label">Placar da final</div>
-
-                        <div class="score-list">
-                            {% for set in item.placar.splitlines %}
-                                <span class="score-chip">{{ set }}</span>
-                            {% empty %}
-                                <span class="score-chip">{{ item.placar }}</span>
-                            {% endfor %}
-                        </div>
-                    </div>
-
-                    <div class="vice-box">
-                        <div class="small-label">Vice-campeões</div>
-
-                        <div class="vice-names">
-                            {{ item.finalista_1 }}<br>
-                            {{ item.finalista_2 }}
-                        </div>
-                    </div>
-
-                </div>
-
-            {% empty %}
-
-                <div class="empty-card">
-                    Nenhum campeão registrado ainda.
-                </div>
-
-            {% endfor %}
-
-        </div>
-
+  <section class="hof-current" aria-labelledby="hof-current">
+    <header class="hof-section-heading">
+      <h2 id="hof-current"><i class="fa-solid fa-trophy" aria-hidden="true"></i> Atuais campeões</h2>
+      <span class="hof-rule"></span><span class="hof-section-detail" data-hof-latest>Última final de cada categoria</span>
+    </header>
+    <div class="hof-current-grid">
+      {% if campeoes_a %}{% include 'jogador/mural/destaque.html' with final=campeoes_a.0 %}{% endif %}
+      {% if campeoes_b %}{% include 'jogador/mural/destaque.html' with final=campeoes_b.0 %}{% endif %}
+      {% if campeoes_c %}{% include 'jogador/mural/destaque.html' with final=campeoes_c.0 %}{% endif %}
     </div>
+    {% if not campeoes_a and not campeoes_b and not campeoes_c %}
+      <p class="hof-empty">Nenhuma final cadastrada.</p>
+    {% endif %}
+  </section>
 
-    <div class="categoria-row">
-
-        <div class="categoria-badge cat-b">
-            <div>
-                <div class="label">Categoria</div>
-                <div class="letra">B</div>
-                <div class="sub">Intermediária</div>
-            </div>
+  <section class="hof-history" aria-labelledby="hof-history">
+    <header class="hof-section-heading hof-history-heading">
+      <h2 id="hof-history"><i class="fa-solid fa-book-open" aria-hidden="true"></i> História das edições</h2>
+      <span class="hof-rule"></span>
+      <div class="hof-filters" data-hof-filters hidden>
+        <div class="hof-tabs" role="group" aria-label="Categoria">
+          <button type="button" data-hof-filter="all" aria-pressed="true">Todas</button>
+          <button type="button" data-hof-filter="A" aria-pressed="false">A</button>
+          <button type="button" data-hof-filter="B" aria-pressed="false">B</button>
+          <button type="button" data-hof-filter="C" aria-pressed="false">C</button>
         </div>
+        <select aria-label="Filtrar pelo ano" data-hof-year><option value="all">Todos os anos</option></select>
+      </div>
+    </header>
 
-        <div class="campeoes-track">
-
-            {% for item in campeoes_b %}
-
-                <div class="champ-card">
-
-                    <div class="champ-top">
-                        <div class="edicao">
-                            {{ item.edicao }}ª edição
-                        </div>
-
-                        <div class="date-pill">
-                            📅 {{ item.data_final|date:"d/m/Y" }}
-                        </div>
-                    </div>
-
-                    <div class="small-label">Campeões</div>
-
-                    <div class="champions">
-                        {{ item.campeao_1 }}<br>
-                        {{ item.campeao_2 }}
-                    </div>
-
-                    <div class="score-area">
-                        <div class="small-label">Placar da final</div>
-
-                        <div class="score-list">
-                            {% for set in item.placar.splitlines %}
-                                <span class="score-chip">{{ set }}</span>
-                            {% empty %}
-                                <span class="score-chip">{{ item.placar }}</span>
-                            {% endfor %}
-                        </div>
-                    </div>
-
-                    <div class="vice-box">
-                        <div class="small-label">Vice-campeões</div>
-
-                        <div class="vice-names">
-                            {{ item.finalista_1 }}<br>
-                            {{ item.finalista_2 }}
-                        </div>
-                    </div>
-
-                </div>
-
-            {% empty %}
-
-                <div class="empty-card">
-                    Nenhum campeão registrado ainda.
-                </div>
-
-            {% endfor %}
-
-        </div>
-
+    <div class="hof-timeline" data-hof-timeline>
+      {% for final in campeoes_a %}{% include 'jogador/mural/final.html' with final=final %}{% endfor %}
+      {% for final in campeoes_b %}{% include 'jogador/mural/final.html' with final=final %}{% endfor %}
+      {% for final in campeoes_c %}{% include 'jogador/mural/final.html' with final=final %}{% endfor %}
     </div>
-
-    <div class="categoria-row">
-
-        <div class="categoria-badge cat-c">
-            <div>
-                <div class="label">Categoria</div>
-                <div class="letra">C</div>
-                <div class="sub">Desenvolvimento</div>
-            </div>
-        </div>
-
-        <div class="campeoes-track">
-
-            {% for item in campeoes_c %}
-
-                <div class="champ-card">
-
-                    <div class="champ-top">
-                        <div class="edicao">
-                            {{ item.edicao }}ª edição
-                        </div>
-
-                        <div class="date-pill">
-                            📅 {{ item.data_final|date:"d/m/Y" }}
-                        </div>
-                    </div>
-
-                    <div class="small-label">Campeões</div>
-
-                    <div class="champions">
-                        {{ item.campeao_1 }}<br>
-                        {{ item.campeao_2 }}
-                    </div>
-
-                    <div class="score-area">
-                        <div class="small-label">Placar da final</div>
-
-                        <div class="score-list">
-                            {% for set in item.placar.splitlines %}
-                                <span class="score-chip">{{ set }}</span>
-                            {% empty %}
-                                <span class="score-chip">{{ item.placar }}</span>
-                            {% endfor %}
-                        </div>
-                    </div>
-
-                    <div class="vice-box">
-                        <div class="small-label">Vice-campeões</div>
-
-                        <div class="vice-names">
-                            {{ item.finalista_1 }}<br>
-                            {{ item.finalista_2 }}
-                        </div>
-                    </div>
-
-                </div>
-
-            {% empty %}
-
-                <div class="empty-card">
-                    Nenhum campeão registrado ainda.
-                </div>
-
-            {% endfor %}
-
-        </div>
-
-    </div>
-
-    <div class="mural-footer">
-        🎾 Cada edição, uma história. <span>Cada dupla, um legado.</span>
-    </div>
-
-</div>
-
+    <p class="hof-empty" data-hof-empty {% if campeoes_a or campeoes_b or campeoes_c %}hidden{% endif %}>Nenhuma final encontrada.</p>
+  </section>
+  <div class="hof-end"><i class="fa-solid fa-trophy" aria-hidden="true"></i> Cada edição, uma história. Cada dupla, um legado.</div>
+</main>
+<script defer src="{% static 'mural_campeoes/mural.js' %}"></script>
 {% endblock %}
