@@ -1,123 +1,25 @@
 {% extends 'base/base.html' %}
-
 {% block content %}
-
-<style>
-.ranking-page{
-    max-width:1300px;
-    margin:40px auto;
-}
-
-.ranking-title{
-    font-size:52px;
-    color:#0b4d91;
-    margin-bottom:30px;
-}
-
-.ranking-tabs{
-    display:flex;
-    gap:15px;
-    margin-bottom:35px;
-}
-
-.ranking-tabs button{
-    padding:16px 28px;
-    border:none;
-    border-radius:14px;
-    background:#d9e3f0;
-    color:#0b4d91;
-    font-size:20px;
-    font-weight:bold;
-    cursor:pointer;
-}
-
-#btnA{
-    background:#0b4d91;
-    color:white;
-}
-
-@media(max-width:768px){
-    .ranking-page{
-        margin:15px auto;
-    }
-
-    .ranking-title{
-        font-size:32px !important;
-        text-align:center;
-        margin-bottom:20px;
-    }
-
-    .ranking-tabs{
-        display:grid;
-        grid-template-columns:1fr;
-        gap:10px;
-        margin-bottom:20px;
-    }
-
-    .ranking-tabs button{
-        width:100%;
-        font-size:16px;
-        padding:14px;
-    }
-}
-</style>
-
-<div class="ranking-page">
-
-    <h1 class="ranking-title">
-        Ranking Oficial
-    </h1>
-
-    <div class="ranking-tabs">
-
-        <button onclick="mostrarCategoria('A')" id="btnA">
-            Categoria A
-        </button>
-
-        <button onclick="mostrarCategoria('B')" id="btnB">
-            Categoria B
-        </button>
-
-        <button onclick="mostrarCategoria('C')" id="btnC">
-            Categoria C
-        </button>
-
-    </div>
-
-    <div id="rankingA">
-        {% include 'ranking/tabela.html' with ranking=ranking_a %}
-    </div>
-
-    <div id="rankingB" style="display:none;">
-        {% include 'ranking/tabela.html' with ranking=ranking_b %}
-    </div>
-
-    <div id="rankingC" style="display:none;">
-        {% include 'ranking/tabela.html' with ranking=ranking_c %}
-    </div>
-
-</div>
-
+{% include 'championship/estilo.html' %}
+<main class="cp">
+{% if portal_champ %}
+{% include 'championship/hero.html' with portal=portal_champ modo='ranking' %}
+<section class="cp-section" id="cp-classificacao">
+<div class="cp-head"><h2>Ranking oficial · {{ portal_champ.torneio.edicao }}ª edição</h2><span class="cp-muted">{% if portal_champ.torneio.status == 'FASE_FINAIS' %}Classificação da fase regular{% else %}Posições provisórias{% endif %}</span></div>
+<div class="cp-tabs" role="tablist" aria-label="Categorias">{% for cat in portal_champ.categorias %}<button type="button" role="tab" aria-controls="cp-rank-{{ cat.letra }}" aria-selected="{% if forloop.first %}true{% else %}false{% endif %}" data-cp-tab="{{ cat.letra }}">Categoria {{ cat.letra }}</button>{% endfor %}</div>
+<div class="cp-legend"><span class="cp-tag acesso">Acesso / final direta</span><span class="cp-tag classifica">Classificação</span><span class="cp-tag queda">Rebaixamento</span></div>
+{% for cat in portal_champ.categorias %}
+<section id="cp-rank-{{ cat.letra }}" role="tabpanel" class="cp-cat {{ cat.letra|lower }}"{% if not forloop.first %} hidden{% endif %}>
+<div class="cp-panel cp-panel-pad" style="margin-bottom:10px"><div class="cp-meta"><span><strong>{{ cat.total }}</strong> atletas</span><span><strong>{{ cat.config.classificados_finais }}</strong> classificados</span>{% if cat.config.promovidos %}<span><strong>{{ cat.config.promovidos }}</strong> vagas de acesso direto</span>{% endif %}{% if cat.config.rebaixados %}<span><strong>{{ cat.config.rebaixados }}</strong> rebaixamentos</span>{% endif %}</div>{% if not cat.iniciado %}<p class="cp-note">A classificação será definida após os primeiros resultados confirmados.</p>{% endif %}</div>
+{% include 'championship/tabela.html' %}
+</section>
+{% empty %}<div class="cp-panel cp-empty">Categorias ainda não configuradas.</div>{% endfor %}
+</section>
+{% else %}
+<div class="cp-hero"><div class="cp-kicker">Tênis Panambi · Ranking oficial</div><h1>Uma nova temporada vem aí</h1><p>Nenhum Championship Duplas ativo no momento. Os resultados das edições anteriores continuam disponíveis no histórico.</p><div class="cp-actions"><a class="cp-btn" href="{% url 'torneios_historico' %}">Histórico de campeonatos →</a></div></div>
+{% endif %}
+</main>
 <script>
-function mostrarCategoria(cat){
-
-    document.getElementById('rankingA').style.display = 'none';
-    document.getElementById('rankingB').style.display = 'none';
-    document.getElementById('rankingC').style.display = 'none';
-
-    document.getElementById('btnA').style.background = '#d9e3f0';
-    document.getElementById('btnB').style.background = '#d9e3f0';
-    document.getElementById('btnC').style.background = '#d9e3f0';
-
-    document.getElementById('btnA').style.color = '#0b4d91';
-    document.getElementById('btnB').style.color = '#0b4d91';
-    document.getElementById('btnC').style.color = '#0b4d91';
-
-    document.getElementById('ranking'+cat).style.display = 'block';
-
-    document.getElementById('btn'+cat).style.background = '#0b4d91';
-    document.getElementById('btn'+cat).style.color = 'white';
-}
+(()=>{const tabs=[...document.querySelectorAll('[data-cp-tab]')];tabs.forEach(t=>t.addEventListener('click',()=>{tabs.forEach(b=>{const on=b===t;b.setAttribute('aria-selected',on?'true':'false');document.getElementById('cp-rank-'+b.dataset.cpTab).hidden=!on})}))})();
 </script>
-
 {% endblock %}

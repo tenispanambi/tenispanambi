@@ -212,6 +212,18 @@ class Torneio(models.Model):
         default='DUPLAS'
     )
 
+    usar_sorteios_finais = models.BooleanField(
+        'Gerenciar sorteios da fase final', default=False,
+        help_text='Ativa a publicação de sorteios e validação dos confrontos do Championship.'
+    )
+
+    total_rodadas = models.PositiveIntegerField(
+        'Total de rodadas previstas',
+        blank=True,
+        null=True,
+        help_text='Quantidade total prevista; não é a quantidade de melhores rodadas.'
+    )
+
     data_inicio = models.DateField(
         blank=True,
         null=True
@@ -1129,4 +1141,27 @@ class Notificacao(models.Model):
         verbose_name_plural = 'Notificações'
 
     def __str__(self):
-        return f'{self.jogador.nome} - {self.titulo}'    
+        return f'{self.jogador.nome} - {self.titulo}'
+
+# CHAMPIONSHIP_ETAPA1_2027
+
+class SorteioChampionship(models.Model):
+    FASES = [('QUARTAS', 'Quartas de final'), ('SEMI', 'Semifinal'), ('FINAL', 'Final')]
+    categoria = models.ForeignKey(CategoriaTorneio, on_delete=models.PROTECT, related_name='sorteios_finais')
+    fase = models.CharField(max_length=20, choices=FASES)
+    atletas = models.JSONField(default=list)
+    duplas_proibidas = models.JSONField(default=list)
+    dupla_direta = models.JSONField(default=list)
+    confrontos = models.JSONField(default=list)
+    publicado = models.BooleanField(default=False)
+    criado_em = models.DateTimeField(auto_now_add=True)
+
+    class Meta:
+        unique_together = (('categoria', 'fase'),)
+        verbose_name = 'Sorteio do Championship'
+        verbose_name_plural = 'Sorteios do Championship'
+
+    def __str__(self):
+        return f'{self.categoria} - {self.get_fase_display()}'
+
+# CHAMPIONSHIP_ETAPA2_2027

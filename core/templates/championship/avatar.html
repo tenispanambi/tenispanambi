@@ -1,0 +1,1 @@
+<span class="cp-avatar">{% if j and j.foto %}<img src="{{ j.foto.url }}" alt="" loading="lazy" width="40" height="40">{% elif j %}{{ j.nome|slice:":1"|upper }}{% else %}—{% endif %}</span>

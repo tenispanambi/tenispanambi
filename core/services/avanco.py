@@ -27,6 +27,11 @@ def proxima_fase(fase):
 
 def avancar_vencedor(jogo):
 
+    # Não avance apenas um atleta nem crie confrontos fictícios.
+    # No Championship de duplas a próxima fase é definida pelo sorteio.
+    if jogo.tipo_jogo == 'CHAMPIONSHIP_DUPLAS':
+        return None
+
     vencedores = jogo.participantes.filter(
         vencedor=True
     )
@@ -79,3 +84,5 @@ def avancar_vencedor(jogo):
     )
 
     return jogo_existente
+
+# CHAMPIONSHIP_ETAPA2_2027

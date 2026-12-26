@@ -420,15 +420,29 @@ select{
 
                 <div id="campoRodada" class="hidden">
                     <label>Rodada</label>
-                    <input type="number" name="rodada" min="1">
+                    <input type="number" name="rodada" min="1"{% if torneio_duplas.total_rodadas %} max="{{ torneio_duplas.total_rodadas }}"{% endif %}>
                 </div>
 
             </div>
 
+            {% if torneio_duplas.usar_sorteios_finais and torneio_duplas.status == 'FASE_FINAIS' %}
+            <div id="campoConfrontoSorteado" class="hidden" style="margin-top:20px;background:#edf6ec;padding:16px;border:1px solid #b8ddbd;border-radius:14px;">
+                <label for="confrontoSorteado">Confronto oficial publicado</label>
+                <select id="confrontoSorteado">
+                    <option value="">Selecione o seu confronto</option>
+                    {% for o in sorteios_lancaveis %}
+                    <option value="{{ forloop.counter }}" data-fase="{{ o.fase }}" data-parceiro="{{ o.parceiro.pk }}" data-parceiro-nome="{{ o.parceiro.nome }}" data-adversario1="{{ o.adversario1.pk }}" data-adversario1-nome="{{ o.adversario1.nome }}" data-adversario2="{{ o.adversario2.pk }}" data-adversario2-nome="{{ o.adversario2.nome }}">{{ o.fase_nome }} · {{ jogador_logado.nome }} / {{ o.parceiro.nome }} × {{ o.adversario1.nome }} / {{ o.adversario2.nome }}</option>
+                    {% empty %}<option value="" disabled>Nenhum confronto disponível</option>{% endfor %}
+                </select>
+                <p style="font-size:12px;margin:8px 0 0;color:#245c36;">Selecione o confronto para preencher os jogadores. Somente os confrontos publicados e ainda não lançados podem receber um placar.</p>
+                {% if not sorteios_lancaveis %}<p style="font-size:12px;color:#854222;">Aguarde a organização publicar seu próximo confronto ou verifique os resultados pendentes.</p>{% endif %}
+            </div>
+            {% endif %}
             <div id="campoFase" class="hidden" style="margin-top:20px;">
                 <label>Fase</label>
                 <select name="fase">
                     <option value="">Classificatória</option>
+                    <option value="QUARTAS">Quartas de final</option>
                     <option value="SEMI">Semifinal</option>
                     <option value="FINAL">Final</option>
                 </select>
@@ -655,7 +669,50 @@ function alterarTipoJogo(){
         campoParceiro.classList.remove('hidden');
         campoAdversario2.classList.remove('hidden');
     }
+    ajustarConfrontoOficial(tipo);
 }
+
+let finalOficialAtiva = false;
+function ajustarConfrontoOficial(tipo){
+    const bloco = document.getElementById('campoConfrontoSorteado');
+    if (!bloco) return;
+    const seletor = document.getElementById('confrontoSorteado');
+    const ativa = tipo === 'CHAMPIONSHIP_DUPLAS';
+    bloco.classList.toggle('hidden', !ativa);
+    seletor.required = ativa;
+    if (ativa) {
+        document.getElementById('campoRodada').classList.add('hidden');
+        document.getElementById('campoFase').classList.add('hidden');
+        document.querySelector('[name="rodada"]').value = '';
+        aplicarConfrontoOficial();
+    } else if (finalOficialAtiva) {
+        seletor.value = '';
+        document.querySelector('[name="fase"]').value = '';
+        ['parceiro_a','adversario_1','adversario_2'].forEach(n=> preencherAtleta(n,'',''));
+    }
+    finalOficialAtiva = ativa;
+}
+function preencherAtleta(nome, id, texto){
+    const el = document.querySelector('[name="'+nome+'"]');
+    if (!el) return;
+    if (id && !Array.from(el.options).some(o=>o.value===id)){
+        if (el.tomselect) el.tomselect.addOption({value:id,text:texto});
+        else el.add(new Option(texto,id));
+    }
+    if (el.tomselect) el.tomselect.setValue(id);
+    else el.value=id;
+}
+function aplicarConfrontoOficial(){
+    const seletor = document.getElementById('confrontoSorteado');
+    if (!seletor) return;
+    const o=seletor.options[seletor.selectedIndex];
+    const d=o && o.value ? o.dataset : {};
+    document.querySelector('[name="fase"]').value=d.fase||'';
+    preencherAtleta('parceiro_a',d.parceiro||'',d.parceiroNome||'');
+    preencherAtleta('adversario_1',d.adversario1||'',d.adversario1Nome||'');
+    preencherAtleta('adversario_2',d.adversario2||'',d.adversario2Nome||'');
+}
+document.getElementById('confrontoSorteado')?.addEventListener('change',aplicarConfrontoOficial);
 
 function alterarSets(){
 

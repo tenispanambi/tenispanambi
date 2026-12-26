@@ -1,0 +1,11 @@
+<div class="cp-panel cp-scroll">
+<table class="cp-table"><thead><tr><th>Pos.</th><th class="cp-left">Atleta</th><th>PTS</th><th>V</th><th>D</th><th>Rodadas válidas</th><th>Aprov.</th><th>Situação</th></tr></thead><tbody>
+{% for r in cat.linhas %}
+<tr class="{{ r.zona }}"><td><strong>{{ r.pos|default:"—" }}</strong>{% if r.delta > 0 %} <span class="cp-v" title="Subiu {{ r.delta }}">↑{{ r.delta }}</span>{% elif r.delta < 0 %} <span class="cp-d" title="Desceu">↓{{ r.delta|stringformat:"d"|cut:"-" }}</span>{% endif %}</td>
+<td class="cp-left"><a class="cp-player" href="{% url 'evolucao_ranking_jogador' r.categoria_id r.jogador_id %}">{% include 'championship/avatar.html' with j=r.jogador %}<span><b>{{ r.jogador.nome }}</b><small>Ver evolução ↗</small></span></a></td>
+<td class="cp-points">{{ r.pontos }}</td><td class="cp-v">{{ r.v }}</td><td class="cp-d">{{ r.d }}</td>
+<td>{{ r.validas }}{% if cat.config.melhores_resultados %}/{{ cat.config.melhores_resultados }}{% endif %}{% if r.descartadas %}<br><small class="cp-muted">{{ r.descartadas }} descart.</small>{% endif %}</td>
+<td><div class="cp-eff">{{ r.aproveitamento|floatformat:1 }}%<div><span class="{% if r.aproveitamento >= 75 %}high{% elif r.aproveitamento < 40 %}bad{% elif r.aproveitamento < 55 %}low{% endif %}" style="width:{{ r.barra }}%"></span></div></div></td>
+<td>{% if r.zona == 'acesso' %}<span class="cp-tag acesso">Acesso e final direta</span>{% elif r.zona == 'classifica' %}<span class="cp-tag classifica">Classificação</span>{% elif r.zona == 'queda' %}<span class="cp-tag queda">Rebaixamento</span>{% else %}<span class="cp-muted">—</span>{% endif %}</td></tr>
+{% empty %}<tr><td colspan="8" class="cp-empty">Nenhum atleta inscrito nesta categoria.</td></tr>{% endfor %}
+</tbody></table></div>

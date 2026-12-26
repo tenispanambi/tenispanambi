@@ -1,0 +1,18 @@
+<div class="cp-hero">
+  <div class="cp-hero-top"><div>
+    <div class="cp-kicker">Tênis Panambi · {{ portal.torneio.ano }} · {{ portal.torneio.edicao }}ª edição</div>
+    <h1>{{ portal.torneio.nome }}</h1>
+    <p><span class="cp-pill">{{ portal.torneio.get_status_display }}</span> {% if portal.torneio.data_inicio %} · Início {{ portal.torneio.data_inicio|date:"d/m/Y" }}{% endif %}{% if portal.torneio.data_fim %} · Até {{ portal.torneio.data_fim|date:"d/m/Y" }}{% endif %}</p>
+    <div class="cp-actions">
+      {% if modo == 'home' or modo == 'ranking' %}<a class="cp-btn" href="{% url 'detalhe_torneio' portal.torneio.id %}">Campeonato completo <i class="fa-solid fa-arrow-right"></i></a>{% endif %}
+      {% if modo == 'home' %}<a class="cp-btn alt" href="{% url 'ranking' %}">Ranking oficial</a>{% elif modo == 'detalhe' %}<a class="cp-btn alt" href="#cp-classificacao">Classificação</a><a class="cp-btn alt" href="#cp-jogos">Resultados</a>{% endif %}
+    </div>
+  </div><div class="cp-hero-mark" aria-hidden="true"><i class="fa-solid fa-trophy"></i></div></div>
+  <div class="cp-metrics">
+    <div class="cp-metric"><strong>{{ portal.quant_rodadas }}{% if portal.previstas %}/{{ portal.previstas }}{% endif %}</strong><small>Rodadas com resultados</small></div>
+    <div class="cp-metric"><strong>{{ portal.limite|default:"—" }}</strong><small>Melhores rodadas válidas{% if not portal.limite %} (por categoria){% endif %}</small></div>
+    <div class="cp-metric"><strong>{{ portal.atletas }}</strong><small>Atletas da edição</small></div>
+    <div class="cp-metric"><strong>{{ portal.total_jogos }}</strong><small>Jogos confirmados</small></div>
+  </div>
+  {% if portal.previstas %}<div class="cp-progress"><small>Rodada mais recente: {{ portal.ultima|default:"—" }} · {{ portal.progresso }}% das rodadas previstas com resultados</small><div><span style="width:{{ portal.progresso }}%"></span></div></div>{% endif %}
+</div>

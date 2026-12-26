@@ -12,6 +12,10 @@ def gerar_chaveamento(
     categoria
 ):
 
+    # Championship de duplas requer o sorteio administrativo por fase.
+    if torneio.tipo == 'RANKING' and torneio.disputa == 'DUPLAS':
+        return False
+
     jogos_existentes = Jogo.objects.filter(
         torneio=torneio,
         categoria=categoria
@@ -61,3 +65,5 @@ def gerar_chaveamento(
         )
 
     return True
+
+# CHAMPIONSHIP_ETAPA2_2027

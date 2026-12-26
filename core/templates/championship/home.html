@@ -1,0 +1,21 @@
+{% if portal_champ %}
+{% include 'championship/estilo.html' %}
+<div class="cp cp-home">
+{% include 'championship/hero.html' with portal=portal_champ modo='home' %}
+<div class="cp-section">
+  <div class="cp-head"><h2><i class="fa-solid fa-ranking-star"></i> Classificação e destaques</h2><a class="cp-link" href="{% url 'ranking' %}">Ranking completo →</a></div>
+  <div class="cp-grid">
+  {% for cat in portal_champ.categorias %}
+  <article class="cp-panel cp-cat {{ cat.letra|lower }}">
+    <div class="cp-cat-head"><h3><span class="cp-cat-medal">{{ cat.letra }}</span> Categoria {{ cat.letra }}</h3><span class="cp-pill">{{ cat.total }} atletas</span></div>
+    {% for r in cat.top %}<a class="cp-row" href="{% url 'evolucao_ranking_jogador' r.categoria_id r.jogador_id %}"><span class="cp-pos">{{ r.pos|default:"—" }}</span>{% include 'championship/avatar.html' with j=r.jogador %}<span class="cp-name">{{ r.jogador.nome }}</span><strong>{{ r.pontos }} pts</strong></a>
+    {% empty %}<div class="cp-empty">Inscrições ainda não cadastradas.</div>{% endfor %}
+    <div class="cp-highlight"><h4>{% if portal_champ.ultima %}Destaques · Rodada {{ portal_champ.ultima }}{% else %}Destaques por rodada{% endif %}</h4>
+      {% for r in cat.destaques %}<div class="cp-row">{% include 'championship/avatar.html' with j=r.jogador %}<span class="cp-name">{{ r.jogador.nome }}</span><strong>+{{ r.pontos_ultima }} pts</strong></div>{% empty %}<p class="cp-note">Nenhum resultado nesta rodada.</p>{% endfor %}
+    </div>
+  </article>
+  {% endfor %}
+  </div>
+  {% if portal_champ.ultima %}<p class="cp-note">Destaques: pontos conquistados na rodada, antes da seleção das melhores rodadas.</p>{% endif %}
+</div></div>
+{% endif %}

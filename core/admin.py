@@ -128,7 +128,7 @@ class NovoCadastroAdmin(admin.ModelAdmin):
 
 @admin.register(Torneio)
 class TorneioAdmin(admin.ModelAdmin):
-    list_display = ('nome', 'edicao', 'ano', 'tipo', 'disputa', 'status', 'ativo')
+    list_display = ('nome', 'edicao', 'ano', 'tipo', 'disputa', 'status', 'ativo', 'total_rodadas')
     list_filter = ('tipo', 'disputa', 'status', 'ativo')
     search_fields = ('nome',)
 
@@ -140,11 +140,34 @@ class CategoriaTorneioAdmin(admin.ModelAdmin):
         'categoria',
         'quantidade_jogadores',
         'classificados_finais',
+        'promovidos',
+        'rebaixados',
         'melhores_resultados',
         'max_jogos_por_rodada',
     )
     list_filter = ('categoria', 'torneio')
-    actions = ['importar_jogadores_ativos']
+    actions = ['importar_jogadores_ativos', 'gerar_sorteio_championship']
+
+    @admin.action(description='Gerar próximo sorteio da fase final')
+    def gerar_sorteio_championship(self, request, queryset):
+        from django.contrib import messages
+        from .services.finais import gerar_proximo
+        for categoria in queryset:
+            if not request.user.has_perm('core.add_sorteiochampionship'):
+                self.message_user(request, 'Sem permissão para gerar sorteios.', level=messages.ERROR)
+                return
+            try:
+                sorteio = gerar_proximo(categoria)
+                self.message_user(request, f'{sorteio}: rascunho gerado. Abra Sorteios do Championship para revisar e publicar.')
+            except ValueError as exc:
+                self.message_user(request, f'{categoria}: {exc}', level=messages.ERROR)
+
+    # Mantém o campo legado no banco, mas usa uma única configuração no painel.
+    exclude = ('rodadas_contabilizadas',)
+
+    def save_model(self, request, obj, form, change):
+        obj.rodadas_contabilizadas = obj.melhores_resultados
+        super().save_model(request, obj, form, change)
 
     def importar_jogadores_ativos(self, request, queryset):
         total_criados = 0
@@ -699,4 +722,10 @@ class NotificacaoAdmin(admin.ModelAdmin):
 
     ordering = (
         '-criada_em',
-    )    
+    )
+
+# CHAMPIONSHIP_ETAPA1_2027
+
+from . import admin_finais  # Registro administrativo dos sorteios
+
+# CHAMPIONSHIP_ETAPA2_2027

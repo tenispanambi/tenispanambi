@@ -9,6 +9,7 @@ from django.http import JsonResponse
 from django.contrib.auth.decorators import login_required
 from django.contrib.auth.models import User
 from django.db.models import Count, Max, Q
+from django.db import transaction as transacao_finais
 from django.contrib.auth import authenticate, login, logout
 from django.contrib import messages
 from django.contrib.auth.models import User
@@ -16,6 +17,7 @@ from django.shortcuts import render, redirect
 from django.db.models import Sum
 
 from .services.ranking import recalcular_ranking
+from .services.portal_championship import central as central_championship, jogos_lancaveis
 from .services.avanco import avancar_vencedor
 from .services.chaveamento import gerar_chaveamento
 from datetime import date, datetime, timedelta
@@ -43,9 +45,16 @@ from .models import (
     Notificacao,
 )
 
+def _championship_atual():
+    base = Torneio.objects.filter(ativo=True, tipo='RANKING', disputa='DUPLAS')
+    ordem = ('-ano', '-edicao', '-id')
+    return (base.filter(status__in=['EM_ANDAMENTO', 'FASE_FINAIS']).order_by(*ordem).first()
+            or base.filter(status='ABERTO').order_by(*ordem).first())
+
+
 def home(request):
     oficiais = Torneio.objects.exclude(tipo__in=['AMISTOSO', 'TREINO']).exclude(nome__icontains='amistos').exclude(nome__iexact='Jogos Simples')
-    torneio_ativo = oficiais.filter(ativo=True, status__in=['EM_ANDAMENTO', 'FASE_FINAIS']).order_by('-ano', '-edicao', '-id').first()
+    torneio_ativo = _championship_atual()
     confirmados = Jogo.objects.filter(status='CONFIRMADO')
     encerrados = list(oficiais.filter(status='ENCERRADO').order_by('-ano', '-edicao', '-id')[:6])
     ids = [t.id for t in encerrados]
@@ -142,13 +151,13 @@ def home(request):
         ))
     champ_ids = confirmados.filter(tipo_jogo='CHAMPIONSHIP_DUPLAS').values('torneio_id')
     championships = oficiais.filter(id__in=champ_ids)
-    champ_ativo = championships.filter(ativo=True, status__in=['EM_ANDAMENTO', 'FASE_FINAIS']).order_by('-ano', '-edicao', '-id').first()
+    champ_ativo = torneio_ativo
     champ = champ_ativo or championships.filter(status='ENCERRADO').order_by('-ano', '-edicao', '-id').first()
     jogos_champ = confirmados.filter(torneio=champ, tipo_jogo='CHAMPIONSHIP_DUPLAS') if champ else confirmados.none()
     regulares = jogos_champ.filter(rodada__gt=0).filter(Q(fase__isnull=True) | Q(fase=''))
     rodada_card = regulares.aggregate(n=Max('rodada'))['n']
     cards_home = dict(champ=champ, ativo=bool(champ_ativo), rodada=rodada_card, jogos_rodada=regulares.filter(rodada=rodada_card).count() if rodada_card else 0, jogos_champ=jogos_champ.count())
-    return render(request, 'core/index.html', dict(ano_atividade=ano_home, anos_atividade=anos_atividade, cards_home=cards_home, cards_modalidades=cards_modalidades, torneio_ativo=torneio_ativo, total_jogadores=Jogador.objects.count(), total_jogos_geral=confirmados.count(), total_encerrados=oficiais.filter(status='ENCERRADO').count(), total_jogos=confirmados.filter(torneio=torneio_ativo).count() if torneio_ativo else 0, ultima_rodada_geral=confirmados.filter(torneio=torneio_ativo).aggregate(n=Max('rodada'))['n'] if torneio_ativo else None, cards_jogos=cards_jogos, banners_home=banners, encerrados=encerrados, eventos_home=eventos, atividade=atividade, campeoes=campeoes, rankings=rankings))
+    return render(request, 'core/index.html', dict(portal_champ=central_championship(torneio_ativo, resumido=True), ano_atividade=ano_home, anos_atividade=anos_atividade, cards_home=cards_home, cards_modalidades=cards_modalidades, torneio_ativo=torneio_ativo, total_jogadores=Jogador.objects.count(), total_jogos_geral=confirmados.count(), total_encerrados=oficiais.filter(status='ENCERRADO').count(), total_jogos=confirmados.filter(torneio=torneio_ativo).count() if torneio_ativo else 0, ultima_rodada_geral=confirmados.filter(torneio=torneio_ativo).aggregate(n=Max('rodada'))['n'] if torneio_ativo else None, cards_jogos=cards_jogos, banners_home=banners, encerrados=encerrados, eventos_home=eventos, atividade=atividade, campeoes=campeoes, rankings=rankings))
 
 
 def cadastro(request):
@@ -239,71 +248,11 @@ def cadastro(request):
 
 
 def ranking(request):
-
-    torneio_ativo = Torneio.objects.filter(
-        ativo=True
-    ).order_by(
-        '-ano',
-        '-edicao',
-        '-id'
-    ).first()
-
-    if not torneio_ativo:
-
-        ranking_a = []
-        ranking_b = []
-        ranking_c = []
-
-    else:
-
-        ranking_a = RankingJogador.objects.filter(
-            torneio=torneio_ativo,
-            categoria__categoria='A'
-        ).order_by('posicao')
-
-        ranking_b = RankingJogador.objects.filter(
-            torneio=torneio_ativo,
-            categoria__categoria='B'
-        ).order_by('posicao')
-
-        ranking_c = RankingJogador.objects.filter(
-            torneio=torneio_ativo,
-            categoria__categoria='C'
-        ).order_by('posicao')
-
-    def aplicar_variacao(lista):
-
-        for r in lista:
-
-            r.variacao_posicao = 0
-            r.direcao_posicao = 'igual'
-
-            if r.posicao_anterior and r.posicao_anterior > 0:
-
-                if r.posicao < r.posicao_anterior:
-                    r.variacao_posicao = r.posicao_anterior - r.posicao
-                    r.direcao_posicao = 'subiu'
-
-                elif r.posicao > r.posicao_anterior:
-                    r.variacao_posicao = r.posicao - r.posicao_anterior
-                    r.direcao_posicao = 'desceu'
-
-        return lista
-
-    ranking_a = aplicar_variacao(list(ranking_a))
-    ranking_b = aplicar_variacao(list(ranking_b))
-    ranking_c = aplicar_variacao(list(ranking_c))
-
-    return render(
-        request,
-        'ranking/lista.html',
-        {
-            'torneio_ativo': torneio_ativo,
-            'ranking_a': ranking_a,
-            'ranking_b': ranking_b,
-            'ranking_c': ranking_c,
-        }
-    )
+    torneio_ativo = _championship_atual()
+    return render(request, 'ranking/lista.html', {
+        'torneio_ativo': torneio_ativo,
+        'portal_champ': central_championship(torneio_ativo, resumido=True),
+    })
 
 
 def _calcular_ranking_ate_rodada(torneio, categoria, ate_rodada):
@@ -449,8 +398,7 @@ def _calcular_ranking_ate_rodada(torneio, categoria, ate_rodada):
 
         melhores_rodadas = sorted(
             rodadas,
-            key=lambda r: r['pontos'],
-            reverse=True
+            key=lambda r: (-r['pontos'], r['rodada'])
         )
 
         if categoria.melhores_resultados and categoria.melhores_resultados > 0:
@@ -599,305 +547,12 @@ def evolucao_ranking_jogador(request, categoria_id, jogador_id):
     )
 
 def detalhe_torneio(request, torneio_id):
-
-    torneio = get_object_or_404(
-        Torneio,
-        id=torneio_id
-    )
-
-    total_jogos = Jogo.objects.filter(
-        torneio=torneio,
-        status='CONFIRMADO'
-    ).count()
-
-    ultimos_jogos = Jogo.objects.filter(
-        torneio=torneio,
-        status='CONFIRMADO'
-    ).order_by(
-        '-data_jogo',
-        '-id'
-    )[:20]
-
-    resultados_validos = [
-        '7x6',
-        '7x5',
-        '6x4',
-        '6x3',
-        '6x2',
-        '6x1',
-        '6x0',
-    ]
-
-    contador_placares = {
-        placar: 0
-        for placar in resultados_validos
-    }
-
-    jogos_duplas = Jogo.objects.filter(
-        torneio=torneio,
-        status='CONFIRMADO',
-        tipo_jogo='CHAMPIONSHIP_DUPLAS'
-    )
-
-    for jogo in jogos_duplas:
-
-        placar = jogo.placar_resumido()
-
-        if not placar or 'x' not in placar:
-            continue
-
-        try:
-            a, b = placar.split('x')
-
-            a = int(a.strip())
-            b = int(b.strip())
-
-            maior = max(a, b)
-            menor = min(a, b)
-
-            placar_normalizado = f'{maior}x{menor}'
-
-            if placar_normalizado in contador_placares:
-                contador_placares[placar_normalizado] += 1
-
-        except Exception:
-            pass
-
-    placares_mais_comuns = sorted(
-        contador_placares.items(),
-        key=lambda item: item[1],
-        reverse=True
-    )
-
-    jogos_por_rodada = Jogo.objects.filter(
-        torneio=torneio,
-        status='CONFIRMADO',
-        rodada__isnull=False
-    ).values(
-        'rodada'
-    ).annotate(
-        total=Count('id')
-    ).order_by(
-        'rodada'
-    )
-
-    torneios_historico = Torneio.objects.all().order_by(
-        '-ano',
-        '-edicao',
-        '-id'
-    )
-
-    def montar_matriz_categoria(categoria_letra):
-
-        categoria = CategoriaTorneio.objects.filter(
-            torneio=torneio,
-            categoria=categoria_letra
-        ).first()
-
-        if not categoria:
-            return {
-                'categoria': categoria_letra,
-                'rodadas': [],
-                'jogadores': [],
-                'config': None
-            }
-
-        jogos = Jogo.objects.filter(
-            torneio=torneio,
-            categoria=categoria,
-            status='CONFIRMADO',
-            tipo_jogo='CHAMPIONSHIP_DUPLAS'
-        ).filter(
-            fase__isnull=True
-        ).order_by(
-            'rodada',
-            'id'
-        )
-
-        maior_rodada = jogos.aggregate(
-            maior=Max('rodada')
-        )['maior'] or 0
-
-        rodadas_numeros = list(
-            range(1, maior_rodada + 1)
-        )
-
-        inscricoes = InscricaoTorneio.objects.filter(
-            torneio=torneio,
-            categoria=categoria,
-            ativo=True
-        ).select_related(
-            'jogador'
-        )
-
-        dados_jogadores = {}
-
-        for inscricao in inscricoes:
-
-            jogador = inscricao.jogador
-
-            dados_jogadores[jogador.id] = {
-                'jogador': jogador,
-                'rodadas': {},
-                'total': 0,
-                'posicao': '-',
-            }
-
-        ranking = RankingJogador.objects.filter(
-            torneio=torneio,
-            categoria=categoria
-        ).select_related(
-            'jogador'
-        )
-
-        for r in ranking:
-
-            if r.jogador.id not in dados_jogadores:
-                dados_jogadores[r.jogador.id] = {
-                    'jogador': r.jogador,
-                    'rodadas': {},
-                    'total': r.pontos,
-                    'posicao': r.posicao,
-                }
-            else:
-                dados_jogadores[r.jogador.id]['total'] = r.pontos
-                dados_jogadores[r.jogador.id]['posicao'] = r.posicao
-
-        controle_rodadas = {}
-
-        for jogo in jogos:
-
-            rodada = jogo.rodada or 0
-
-            if rodada == 0:
-                continue
-
-            participantes = ParticipanteJogo.objects.filter(
-                jogo=jogo
-            ).select_related(
-                'jogador'
-            )
-
-            for p in participantes:
-
-                jogador = p.jogador
-
-                if jogador.id not in dados_jogadores:
-                    continue
-
-                chave = f'{jogador.id}_{rodada}'
-
-                if chave not in controle_rodadas:
-                    controle_rodadas[chave] = 0
-
-                if controle_rodadas[chave] >= categoria.max_jogos_por_rodada:
-                    continue
-
-                controle_rodadas[chave] += 1
-
-                if p.lado == 'A':
-                    games_feitos = jogo.total_games_lado_a()
-                else:
-                    games_feitos = jogo.total_games_lado_b()
-
-                if p.vencedor:
-                    pontos = 20 + games_feitos
-                else:
-                    pontos = 5 + games_feitos
-
-                if rodada not in dados_jogadores[jogador.id]['rodadas']:
-                    dados_jogadores[jogador.id]['rodadas'][rodada] = {
-                        'pontos': 0,
-                        'conta': False,
-                    }
-
-                dados_jogadores[jogador.id]['rodadas'][rodada]['pontos'] += pontos
-
-        for dados in dados_jogadores.values():
-
-            lista_rodadas = []
-
-            for rodada, info in dados['rodadas'].items():
-                lista_rodadas.append({
-                    'rodada': rodada,
-                    'pontos': info['pontos']
-                })
-
-            melhores = sorted(
-                lista_rodadas,
-                key=lambda item: item['pontos'],
-                reverse=True
-            )[:categoria.rodadas_contabilizadas]
-
-            rodadas_contam = [
-                item['rodada']
-                for item in melhores
-            ]
-
-            for rodada, info in dados['rodadas'].items():
-                if rodada in rodadas_contam:
-                    info['conta'] = True
-
-            linha_rodadas = []
-
-            for numero in rodadas_numeros:
-
-                if numero in dados['rodadas']:
-
-                    info = dados['rodadas'][numero]
-
-                    linha_rodadas.append({
-                        'rodada': numero,
-                        'pontos': info['pontos'],
-                        'conta': info['conta'],
-                        'jogou': True,
-                    })
-
-                else:
-
-                    linha_rodadas.append({
-                        'rodada': numero,
-                        'pontos': '-',
-                        'conta': False,
-                        'jogou': False,
-                    })
-
-            dados['linha_rodadas'] = linha_rodadas
-
-        jogadores = sorted(
-            dados_jogadores.values(),
-            key=lambda item: (
-                item['posicao'] if item['posicao'] != '-' else 9999,
-                item['jogador'].nome
-            )
-        )
-
-        return {
-            'categoria': categoria_letra,
-            'config': categoria,
-            'rodadas': rodadas_numeros,
-            'jogadores': jogadores
-        }
-
-    matriz_a = montar_matriz_categoria('A')
-    matriz_b = montar_matriz_categoria('B')
-    matriz_c = montar_matriz_categoria('C')
-
-    return render(
-        request,
-        'torneios/detalhe.html',
-        {
-            'torneio': torneio,
-            'total_jogos': total_jogos,
-            'ultimos_jogos': ultimos_jogos,
-            'placares_mais_comuns': placares_mais_comuns,
-            'jogos_por_rodada': jogos_por_rodada,
-            'torneios_historico': torneios_historico,
-            'matriz_a': matriz_a,
-            'matriz_b': matriz_b,
-            'matriz_c': matriz_c,
-        }
-    )
+    torneio = get_object_or_404(Torneio, id=torneio_id)
+    return render(request, 'torneios/detalhe.html', {
+        'torneio': torneio,
+        'portal': central_championship(torneio, rodada=request.GET.get('rodada')),
+        'torneios_historico': Torneio.objects.exclude(tipo__in=['AMISTOSO','TREINO']).exclude(nome__icontains='amistos').exclude(nome__iexact='Jogos Simples').filter(status='ENCERRADO').order_by('-ano','-edicao','-id'),
+    })
 @login_required
 def jogador(request, jogador_id):
     jogador = get_object_or_404(
@@ -1343,6 +998,11 @@ def meus_jogos(request):
 
         # Não existe corte cronológico na 12ª rodada: valem as melhores
         # pontuações entre todas as rodadas disputadas (até a 18ª).
+        if rodada <= 0:
+            p.historico_valido = True
+            p.motivo_desconsiderado = 'Jogo sem rodada regular válida.'
+            continue
+
         chave = (jogo.torneio_id, categoria.id, rodada)
         if controle_rodadas.get(chave, 0) >= categoria.max_jogos_por_rodada:
             p.historico_valido = True
@@ -1379,7 +1039,7 @@ def meus_jogos(request):
     for lista_rodadas in rodadas_por_categoria.values():
         categoria = lista_rodadas[0]['categoria']
         limite = categoria.melhores_resultados
-        ordenadas = sorted(lista_rodadas, key=lambda r: r['pontos'], reverse=True)
+        ordenadas = sorted(lista_rodadas, key=lambda r: (-r['pontos'], r['rodada']))
         melhores = ordenadas[:limite] if limite and limite > 0 else ordenadas
         chaves_melhores = {id(r) for r in melhores}
 
@@ -1413,6 +1073,11 @@ def lancar_resultado(request, jogo_id):
         Jogo,
         id=jogo_id
     )
+
+    if (jogo.tipo_jogo == 'CHAMPIONSHIP_DUPLAS' and jogo.torneio and
+            jogo.torneio.usar_sorteios_finais and jogo.fase):
+        messages.error(request, 'Para registrar o confronto sorteado, use Lançar jogo. Correções devem ser feitas pela organização.')
+        return redirect('meus_jogos')
 
     participantes = jogo.participantes.all()
 
@@ -1733,6 +1398,10 @@ def gerar_torneio(request, torneio_id, categoria_id):
         id=categoria_id
     )
 
+    if torneio.tipo == 'RANKING' and torneio.disputa == 'DUPLAS':
+        messages.info(request, 'Os sorteios do Championship são gerenciados no painel administrativo.')
+        return redirect('torneios')
+
     gerar_chaveamento(
         torneio,
         categoria
@@ -1944,6 +1613,7 @@ def logout_view(request):
 
 
 @login_required
+@transacao_finais.atomic
 def lancar_jogo(request):
 
     jogador_logado = Jogador.objects.filter(
@@ -1973,6 +1643,8 @@ def lancar_jogo(request):
     torneio_duplas_categoria = CategoriaTorneio.objects.filter(
         torneio__tipo='RANKING',
         torneio__disputa='DUPLAS',
+        torneio__ativo=True,
+        torneio=_championship_atual(),
         categoria=jogador_logado.categoria,
         torneio__status__in=[
             'ABERTO',
@@ -2094,7 +1766,14 @@ def lancar_jogo(request):
                     messages.error(request, 'Informe a rodada do jogo classificatório.')
                     return redirect('/lancar-jogo/')
 
-                rodada = int(rodada)
+                try:
+                    rodada = int(rodada)
+                except (TypeError, ValueError):
+                    messages.error(request, 'Informe uma rodada válida.')
+                    return redirect('/lancar-jogo/')
+                if rodada < 1 or (torneio.total_rodadas and rodada > torneio.total_rodadas):
+                    messages.error(request, 'Rodada fora do intervalo configurado para o torneio.')
+                    return redirect('/lancar-jogo/')
                 fase = None
 
             elif torneio.status == 'FASE_FINAIS':
@@ -2102,7 +1781,7 @@ def lancar_jogo(request):
                 if not fase:
                     messages.error(
                         request,
-                        'A classificatória está encerrada. Escolha Semifinal ou Final.'
+                        'A classificatória está encerrada. Escolha a fase do confronto publicado.'
                     )
                     return redirect('/lancar-jogo/')
 
@@ -2132,6 +1811,18 @@ def lancar_jogo(request):
                         request,
                         'Em jogos do Championship, todos os jogadores precisam ser da mesma categoria.'
                     )
+                    return redirect('/lancar-jogo/')
+
+            if torneio.usar_sorteios_finais and fase:
+                from .services.finais import validar_lancamento
+                try:
+                    validar_lancamento(
+                        categoria, fase,
+                        [jogador_logado.pk, parceiro.pk],
+                        [adversario_1.pk, adversario_2.pk],
+                    )
+                except ValueError as exc:
+                    messages.error(request, str(exc))
                     return redirect('/lancar-jogo/')
 
             tipo_jogo_salvar = 'CHAMPIONSHIP_DUPLAS'
@@ -2277,7 +1968,9 @@ def lancar_jogo(request):
         {
             'jogadores_todos': jogadores_todos,
             'jogadores_categoria': jogadores_categoria,
-            'torneio_duplas': torneio_duplas
+            'torneio_duplas': torneio_duplas,
+            'jogador_logado': jogador_logado,
+            'sorteios_lancaveis': jogos_lancaveis(torneio_duplas, torneio_duplas_categoria, jogador_logado),
         }
     )
 
@@ -3645,3 +3338,9 @@ def abrir_notificacao(request, notificacao_id):
     if destino.startswith('/resultado-pendente/'):
         return redirect(destino)
     return redirect('/meus-jogos/')
+
+# CHAMPIONSHIP_ETAPA1_2027
+
+# CHAMPIONSHIP_ETAPA2_2027
+
+# CHAMPIONSHIP_ETAPA3_2027

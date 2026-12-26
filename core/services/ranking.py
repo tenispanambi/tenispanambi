@@ -8,6 +8,20 @@ from core.models import (
 )
 
 
+def status_posicao(categoria, posicao, total):
+    # PROMOVIDO e CLASSIFICADO representam zonas provisórias durante a fase regular.
+    classificados = max(0, categoria.classificados_finais or 0)
+    promovidos = max(0, categoria.promovidos or 0) if categoria.categoria in ('B', 'C') else 0
+    rebaixados = max(0, categoria.rebaixados or 0) if categoria.categoria != 'C' else 0
+    if posicao <= min(promovidos, classificados):
+        return 'PROMOVIDO'
+    if posicao <= classificados:
+        return 'CLASSIFICADO'
+    if rebaixados and posicao > total - rebaixados:
+        return 'REBAIXADO'
+    return ''
+
+
 def recalcular_ranking(torneio, categoria):
 
     if not torneio or not categoria:
@@ -17,7 +31,8 @@ def recalcular_ranking(torneio, categoria):
         torneio=torneio,
         categoria=categoria,
         status='CONFIRMADO',
-        tipo_jogo='CHAMPIONSHIP_DUPLAS'
+        tipo_jogo='CHAMPIONSHIP_DUPLAS',
+        rodada__gt=0
     ).filter(
         Q(fase__isnull=True) | Q(fase='')
     ).order_by(
@@ -131,8 +146,7 @@ def recalcular_ranking(torneio, categoria):
 
         melhores_rodadas = sorted(
             rodadas,
-            key=lambda r: r['pontos'],
-            reverse=True
+            key=lambda r: (-r['pontos'], r['rodada'])
         )
 
         if categoria.melhores_resultados and categoria.melhores_resultados > 0:
@@ -176,21 +190,15 @@ def recalcular_ranking(torneio, categoria):
     )
 
     total_jogadores = len(ranking_lista)
+    tem_resultados = any(r['vitorias'] + r['derrotas'] > 0 for r in ranking_lista)
     jogadores_processados = []
 
     for indice, item in enumerate(ranking_lista, start=1):
 
         status_ranking = ''
 
-        if categoria.classificados_finais and indice <= categoria.classificados_finais:
-
-            if categoria.categoria in ['B', 'C']:
-                status_ranking = 'PROMOVIDO'
-            else:
-                status_ranking = 'CLASSIFICADO'
-
-        if categoria.rebaixados and indice > total_jogadores - categoria.rebaixados:
-            status_ranking = 'REBAIXADO'
+        if tem_resultados:
+            status_ranking = status_posicao(categoria, indice, total_jogadores)
 
         ranking_antigo = RankingJogador.objects.filter(
             torneio=torneio,
@@ -228,3 +236,5 @@ def recalcular_ranking(torneio, categoria):
     ).exclude(
         jogador_id__in=jogadores_processados
     ).delete()
+
+# CHAMPIONSHIP_ETAPA1_2027
