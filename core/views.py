@@ -152,96 +152,90 @@ def home(request):
 
 
 def cadastro(request):
-    if request.method == 'POST':
-        nome = request.POST.get('nome')
-        username = request.POST.get('username')
-        email = request.POST.get('email')
-        senha = request.POST.get('senha')
-        confirmar_senha = request.POST.get('confirmar_senha')
+    from unicodedata import normalize, combining
+    from django.core.exceptions import ValidationError
+    from django.core.validators import validate_email
+    from django.contrib.auth.validators import UnicodeUsernameValidator
+    from django.db import connection, transaction, IntegrityError, OperationalError
 
-        if senha != confirmar_senha:
-            return render(
-            request,
-            'registration/cadastro.html',
-            {    
-                'erro': 'As senhas não conferem.'
-            }
-    )
+    template = 'registration/cadastro.html'
 
-        if User.objects.filter(username=username).exists():
-            return render(
-                request,
-                'registration/cadastro.html',
-                {
-                    'erro': 'Este usuário já existe.'
-                }
-            )
+    def erro(texto):
+        return render(request, template, {'erro': texto})
 
-        if User.objects.filter(email=email).exists():
-            return render(
-                request,
-                'registration/cadastro.html',
-                {
-                    'erro': 'Já existe um usuário cadastrado com este e-mail.'
-                }
-            )
-
-        jogador_existente = Jogador.objects.filter(
-            email=email
-        ).first()
-
-        user = User.objects.create_user(
-            username=username,
-            email=email,
-            password=senha
+    def chave_nome(valor):
+        # Desconsidera acentos, caixa e diferenças de espaços.
+        sem_acentos = ''.join(
+            c for c in normalize('NFKD', valor or '') if not combining(c)
         )
+        return ' '.join(sem_acentos.casefold().split())
 
-        user.is_active = False
-        user.save()
+    if request.method != 'POST':
+        return render(request, template)
 
-        if jogador_existente:
+    nome = ' '.join(request.POST.get('nome', '').split())
+    username = normalize('NFKC', request.POST.get('username', '').strip())
+    email = request.POST.get('email', '').strip()
+    senha = request.POST.get('senha', '')
+    confirmar_senha = request.POST.get('confirmar_senha', '')
 
-            if jogador_existente.usuario:
-                user.delete()
+    if not all((nome, username, email, senha, confirmar_senha)):
+        return erro('Preencha todos os campos.')
+    if len(nome) > 150 or not chave_nome(nome):
+        return erro('Informe um nome válido de até 150 caracteres.')
+    if len(username) > 150 or len(email) > 254:
+        return erro('Usuário ou e-mail excede o tamanho permitido.')
+    try:
+        UnicodeUsernameValidator()(username)
+        validate_email(email)
+    except ValidationError:
+        return erro('Informe um usuário e um e-mail válidos.')
+    if senha != confirmar_senha:
+        return erro('As senhas não conferem.')
 
-                return render(
-                    request,
-                    'registration/cadastro.html',
-                    {
-                        'erro': 'Este jogador já possui login cadastrado. Entre em contato com a organização.'
-                    }
+    try:
+        with transaction.atomic():
+            # Serializa cadastros públicos simultâneos no PostgreSQL.
+            if connection.vendor == 'postgresql':
+                with connection.cursor() as cursor:
+                    cursor.execute('SELECT pg_advisory_xact_lock(%s, %s)', [740917, 1])
+
+            # Inclui jogadores históricos, inativos e cadastros pendentes.
+            chave = chave_nome(nome)
+            nomes = Jogador.objects.order_by().values_list('nome', flat=True)
+            if any(chave_nome(existente) == chave for existente in nomes):
+                return erro(
+                    'Este nome já existe no cadastro de jogadores. '
+                    'Se você ainda não tem acesso, entre em contato com a organização '
+                    'para vincular seu login ao cadastro existente.'
                 )
 
-            jogador_existente.usuario = user
-            jogador_existente.ativo = False
-            jogador_existente.save()
+            if User.objects.filter(username__iexact=username).exists():
+                return erro('Este usuário já existe.')
+            if (User.objects.filter(email__iexact=email).exists() or
+                    Jogador.objects.filter(email__iexact=email).exists()):
+                return erro(
+                    'Já existe um cadastro com este e-mail. '
+                    'Entre em contato com a organização para recuperar ou vincular seu acesso.'
+                )
 
-        else:
-
+            # Cria a conta e o jogador pendentes na mesma transação.
+            user = User.objects.create_user(
+                username=username, email=email, password=senha, is_active=False
+            )
             Jogador.objects.create(
-                usuario=user,
-                nome=nome,
-                email=email,
-                categoria='C',
-                ativo=False
+                usuario=user, nome=nome, email=email, categoria='C', ativo=False
             )
+    except IntegrityError:
+        return erro('Não foi possível concluir o cadastro. Verifique se o usuário já existe ou fale com a organização.')
+    except OperationalError as exc:
+        if connection.vendor == 'sqlite' and 'locked' in str(exc).lower():
+            return erro('Outro cadastro está sendo processado. Tente novamente em instantes.')
+        raise
 
-        return render(
-            request,
-            'registration/cadastro.html',
-            {
-                'sucesso': (
-                    'Cadastro enviado com sucesso. '
-                    'Aguarde aprovação do administrador '
-                    'para acessar o sistema.'
-                )
-            }
-        )
-
-    return render(
-        request,
-        'registration/cadastro.html'
-    )
+    return render(request, template, {
+        'sucesso': 'Cadastro enviado com sucesso. Aguarde aprovação do administrador para acessar o sistema.'
+    })
 
 
 def ranking(request):
