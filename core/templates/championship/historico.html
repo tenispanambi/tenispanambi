@@ -1,0 +1,45 @@
+{% extends 'base/base.html' %}
+{% block content %}
+{% include 'championship/estilo.html' %}
+<main class="cp">
+  <header class="cp-hero">
+    <div class="cp-hero-top">
+      <div>
+        <div class="cp-kicker">Tênis Panambi · Championship Duplas</div>
+        <h1>Histórico de campeonatos</h1>
+        <p>Reveja as edições encerradas, a classificação e os resultados registrados.</p>
+        <div class="cp-actions">
+          <a class="cp-btn" href="{% url 'ranking' %}">Ranking atual</a>
+          <a class="cp-btn alt" href="{% url 'mural_campeoes' %}">Mural dos campeões</a>
+        </div>
+      </div>
+      <div class="cp-hero-mark" aria-hidden="true"><i class="fa-solid fa-trophy"></i></div>
+    </div>
+    <div class="cp-metrics" style="grid-template-columns:repeat(auto-fit,minmax(160px,1fr));max-width:520px">
+      <div class="cp-metric"><strong>{{ edicoes|length }}</strong><small>Edições encerradas no sistema</small></div>
+    </div>
+  </header>
+  <section class="cp-section">
+    <div class="cp-head"><h2>Temporadas do Championship</h2></div>
+    <div class="cp-grid">
+      {% for t in edicoes %}
+      <article class="cp-panel">
+        <div class="cp-cat-head"><h3>{{ t.edicao }}ª edição · {{ t.ano }}</h3><span class="cp-pill">Encerrado</span></div>
+        <div class="cp-panel-pad" style="display:grid;gap:12px">
+          <h3>{{ t.nome }}</h3>
+          {% if t.data_inicio %}<p class="cp-note">{{ t.data_inicio|date:"d/m/Y" }}{% if t.data_fim %} a {{ t.data_fim|date:"d/m/Y" }}{% endif %}</p>{% endif %}
+          <div class="cp-meta" style="justify-content:space-between">
+            <span><strong style="font-size:23px;color:#123d50;display:block">{{ t.atletas_historico }}</strong>Inscritos</span>
+            <span><strong style="font-size:23px;color:#123d50;display:block">{{ t.rodadas_historico }}</strong>Rodadas registradas</span>
+            <span><strong style="font-size:23px;color:#123d50;display:block">{{ t.partidas_historico }}</strong>Jogos confirmados</span>
+          </div>
+          <a class="cp-btn" href="{% url 'detalhe_torneio' t.id %}">Ver campeonato completo →</a>
+        </div>
+      </article>
+      {% empty %}
+      <div class="cp-panel cp-empty">Nenhuma edição encerrada com cadastro de torneio. Consulte o mural dos campeões para as conquistas antigas.</div>
+      {% endfor %}
+    </div>
+  </section>
+</main>
+{% endblock %}

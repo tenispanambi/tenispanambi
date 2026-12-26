@@ -16,7 +16,7 @@
 {% empty %}<div class="cp-panel cp-empty">Categorias ainda não configuradas.</div>{% endfor %}
 </section>
 {% else %}
-<div class="cp-hero"><div class="cp-kicker">Tênis Panambi · Ranking oficial</div><h1>Uma nova temporada vem aí</h1><p>Nenhum Championship Duplas ativo no momento. Os resultados das edições anteriores continuam disponíveis no histórico.</p><div class="cp-actions"><a class="cp-btn" href="{% url 'torneios_historico' %}">Histórico de campeonatos →</a></div></div>
+<div class="cp-hero"><div class="cp-kicker">Tênis Panambi · Ranking oficial</div><h1>Uma nova temporada vem aí</h1><p>Nenhum Championship Duplas ativo no momento. Os resultados das edições anteriores continuam disponíveis no histórico.</p><div class="cp-actions"><a class="cp-btn" href="{% url 'ranking' %}?historico=1">Histórico do Championship Duplas →</a></div></div>
 {% endif %}
 </main>
 <script>

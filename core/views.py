@@ -247,7 +247,42 @@ def cadastro(request):
     })
 
 
+def _historico_championship_duplas():
+    # Seleciona as edições oficiais de duplas, incluindo edições antigas
+    # identificadas pelo tipo de jogo, sem usar RegistroTorneio (histórico geral).
+    ids = Jogo.objects.filter(
+        tipo_jogo='CHAMPIONSHIP_DUPLAS', torneio_id__isnull=False
+    ).values('torneio_id')
+    return Torneio.objects.filter(status='ENCERRADO').filter(
+        Q(pk__in=ids) |
+        Q(disputa='DUPLAS', nome__icontains='championship')
+    ).order_by('-ano', '-edicao', '-id')
+
+
+def _pagina_historico_championship(request):
+    edicoes = list(_historico_championship_duplas())
+    ids = [t.pk for t in edicoes]
+    jogos = Jogo.objects.filter(
+        torneio_id__in=ids, status='CONFIRMADO', tipo_jogo='CHAMPIONSHIP_DUPLAS'
+    ).values('torneio_id').annotate(
+        partidas=Count('id'),
+        rodadas=Count('rodada', distinct=True, filter=Q(rodada__gt=0) & (Q(fase__isnull=True) | Q(fase=''))),
+    )
+    inscritos = InscricaoTorneio.objects.filter(torneio_id__in=ids).values('torneio_id').annotate(
+        atletas=Count('jogador_id', distinct=True)
+    )
+    por_torneio = {r['torneio_id']: r for r in jogos}
+    por_inscritos = {r['torneio_id']: r['atletas'] for r in inscritos}
+    for t in edicoes:
+        t.partidas_historico = por_torneio.get(t.pk, {}).get('partidas', 0)
+        t.rodadas_historico = por_torneio.get(t.pk, {}).get('rodadas', 0)
+        t.atletas_historico = por_inscritos.get(t.pk, 0)
+    return render(request, 'championship/historico.html', {'edicoes': edicoes})
+
+
 def ranking(request):
+    if request.GET.get('historico') == '1':
+        return _pagina_historico_championship(request)
     torneio_ativo = _championship_atual()
     return render(request, 'ranking/lista.html', {
         'torneio_ativo': torneio_ativo,
@@ -548,10 +583,14 @@ def evolucao_ranking_jogador(request, categoria_id, jogador_id):
 
 def detalhe_torneio(request, torneio_id):
     torneio = get_object_or_404(Torneio, id=torneio_id)
+    portal = central_championship(torneio, rodada=request.GET.get('rodada'))
+    historico = _historico_championship_duplas() if portal['campeonato'] else (
+        Torneio.objects.exclude(tipo__in=['AMISTOSO','TREINO']).exclude(nome__icontains='amistos').exclude(nome__iexact='Jogos Simples').filter(status='ENCERRADO').order_by('-ano','-edicao','-id')
+    )
     return render(request, 'torneios/detalhe.html', {
         'torneio': torneio,
-        'portal': central_championship(torneio, rodada=request.GET.get('rodada')),
-        'torneios_historico': Torneio.objects.exclude(tipo__in=['AMISTOSO','TREINO']).exclude(nome__icontains='amistos').exclude(nome__iexact='Jogos Simples').filter(status='ENCERRADO').order_by('-ano','-edicao','-id'),
+        'portal': portal,
+        'torneios_historico': historico,
     })
 @login_required
 def jogador(request, jogador_id):
@@ -3344,3 +3383,5 @@ def abrir_notificacao(request, notificacao_id):
 # CHAMPIONSHIP_ETAPA2_2027
 
 # CHAMPIONSHIP_ETAPA3_2027
+
+# HISTORICO_CHAMPIONSHIP_DUPLAS_2027
