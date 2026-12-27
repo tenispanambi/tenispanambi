@@ -1165,3 +1165,6 @@ class SorteioChampionship(models.Model):
         return f'{self.categoria} - {self.get_fase_display()}'
 
 # CHAMPIONSHIP_ETAPA2_2027
+
+# CENTRAL_CHAMPIONSHIP_ETAPA1
+from .central_models import CentralRodada, CentralPresenca, CentralMovimento

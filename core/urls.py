@@ -268,3 +268,7 @@ path(
 from django.urls import path as _perfil_path
 from .perfil_publico import perfil_atleta_publico
 urlpatterns.insert(0, _perfil_path('atleta/<int:jogador_id>/', perfil_atleta_publico, name='perfil_atleta_publico'))
+
+# CENTRAL_CHAMPIONSHIP_ETAPA1
+from django.urls import include as central_include, path as central_path
+urlpatterns += [central_path('championship/central/', central_include('core.central_urls'))]

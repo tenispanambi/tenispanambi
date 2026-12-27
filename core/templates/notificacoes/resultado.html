@@ -210,6 +210,16 @@
 
                 <div class="acoes">
 
+                    {% if central_oficial %}
+                    <form method="post" action="{% url 'confirmar_resultado_usuario' jogo.id %}" onsubmit="return confirm('Confirma o placar?');">
+                        {% csrf_token %}
+                        <button type="submit" class="btn btn-confirmar">✅ Confirmar resultado</button>
+                    </form>
+                    <form method="post" action="{% url 'contestar_resultado' jogo.id %}" onsubmit="return confirm('Contestar o placar?');">
+                        {% csrf_token %}
+                        <button type="submit" class="btn btn-contestar">❌ Contestar resultado</button>
+                    </form>
+                    {% else %}
                     <a
                         href="/confirmar-resultado-usuario/{{ jogo.id }}/"
                         class="btn btn-confirmar"
@@ -226,6 +236,7 @@
                         ❌ Contestar resultado
                     </a>
 
+                    {% endif %}
                     <a
                         href="/notificacoes/"
                         class="btn btn-voltar"

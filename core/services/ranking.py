@@ -30,12 +30,11 @@ def recalcular_ranking(torneio, categoria):
     jogos = Jogo.objects.filter(
         torneio=torneio,
         categoria=categoria,
-        status='CONFIRMADO',
         tipo_jogo='CHAMPIONSHIP_DUPLAS',
         rodada__gt=0
     ).filter(
         Q(fase__isnull=True) | Q(fase='')
-    ).order_by(
+    ).filter(Q(status='CONFIRMADO') | Q(central_partida__isnull=False)).order_by(
         'rodada',
         'id'
     )
@@ -81,6 +80,9 @@ def recalcular_ranking(torneio, categoria):
                 continue
 
             controle_rodadas[chave_rodada] += 1
+            # Reserva a vaga de uma partida da Central ainda pendente/contestada.
+            if jogo.status != "CONFIRMADO":
+                continue
 
             if p.lado == 'A':
                 games_feitos = jogo.total_games_lado_a()

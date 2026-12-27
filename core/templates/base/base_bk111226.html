@@ -1,0 +1,1147 @@
+{% load static %}
+
+<!DOCTYPE html>
+<html lang="pt-br">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Tênis Panambi</title>
+
+    <link href="https://cdn.jsdelivr.net/npm/tom-select@2.3.1/dist/css/tom-select.css" rel="stylesheet">
+
+    <link rel="manifest" href="{% static 'manifest.json' %}">
+
+<meta name="theme-color" content="#073763">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Tênis Panambi">
+
+<link rel="apple-touch-icon" href="{% static 'img/pwa/icon-192.png' %}">
+
+    <link rel="stylesheet"
+          href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
+
+    <style>
+        *{
+            margin:0;
+            padding:0;
+            box-sizing:border-box;
+            font-family:Arial, Helvetica, sans-serif;
+        }
+
+        body{
+            background:#eef2f7;
+            overflow-x:hidden;
+        }
+
+        .topo{
+            background:
+                radial-gradient(circle at right, rgba(14,165,233,.45), transparent 35%),
+                linear-gradient(135deg,#020617 0%,#061b4f 55%,#053b7a 100%);
+            padding:16px 34px;
+            display:grid;
+            grid-template-columns:auto 1fr auto;
+            align-items:center;
+            gap:26px;
+            box-shadow:0 8px 28px rgba(0,0,0,.22);
+            border-bottom:1px solid rgba(255,255,255,.08);
+            position:relative;
+        }
+
+        .logo-area{
+            display:flex;
+            align-items:center;
+            gap:16px;
+            min-width:320px;
+        }
+
+        .logo-area img{
+            height:92px;
+            width:auto;
+            object-fit:contain;
+            filter:drop-shadow(0 5px 12px rgba(0,0,0,.35));
+        }
+
+        .titulo-site{
+            color:white;
+            font-size:44px;
+            font-weight:1000;
+            line-height:.90;
+            letter-spacing:-1px;
+        }
+
+        .subtitulo-site{
+            color:#67e8f9;
+            font-size:13px;
+            margin-top:8px;
+            font-weight:900;
+            text-transform:uppercase;
+            letter-spacing:1.4px;
+        }
+
+        .menu-toggle{
+            display:none;
+        }
+
+        .menu-btn{
+            display:none;
+            color:white;
+            background:rgba(255,255,255,.12);
+            border:1px solid rgba(255,255,255,.25);
+            width:48px;
+            height:48px;
+            border-radius:14px;
+            align-items:center;
+            justify-content:center;
+            font-size:24px;
+            cursor:pointer;
+        }
+
+        .menu{
+            display:flex;
+            align-items:center;
+            justify-content:center;
+            gap:8px;
+            flex-wrap:wrap;
+        }
+
+        .menu-spacer{
+            flex:1;
+        }
+
+        .menu a{
+            color:white;
+            text-decoration:none;
+            font-weight:900;
+            font-size:16px;
+            white-space:nowrap;
+            transition:.2s;
+            padding:12px 15px;
+            border-radius:14px;
+        }
+
+        .menu a i{
+            margin-right:6px;
+        }
+
+        .menu a:hover{
+            background:rgba(255,255,255,.12);
+            color:#d7ff00;
+        }
+
+        .menu-dropdown{
+    position:relative;
+}
+
+.menu-dropdown-btn{
+    display:inline-flex;
+    align-items:center;
+    gap:6px;
+}
+
+.menu-dropdown-content{
+    position:absolute;
+    top:48px;
+    left:0;
+    background:white;
+    min-width:250px;
+    border-radius:18px;
+    box-shadow:0 18px 40px rgba(0,0,0,.28);
+    overflow:hidden;
+    display:none;
+    z-index:9999;
+}
+
+.menu-dropdown:hover .menu-dropdown-content{
+    display:block;
+}
+
+.menu-dropdown-content a{
+    display:block;
+    color:#0b4d91 !important;
+    background:white;
+    padding:15px 18px;
+    border-bottom:1px solid #e5e7eb;
+    font-size:15px;
+    border-radius:0;
+}
+
+.menu-dropdown-content a:hover{
+    background:#eef2ff;
+    color:#062f5f !important;
+}
+
+        .btn-lancar{
+            background:linear-gradient(135deg,#facc15,#f59e0b) !important;
+            color:#111827 !important;
+            padding:14px 24px !important;
+            border-radius:18px !important;
+            font-weight:1000;
+            font-size:15px;
+            border:none;
+            box-shadow:0 10px 24px rgba(250,204,21,.35);
+            transition:.25s;
+        }
+
+        .btn-lancar:hover{
+            transform:translateY(-3px);
+            background:linear-gradient(135deg,#fde047,#facc15) !important;
+            color:#111827 !important;
+            box-shadow:0 14px 30px rgba(250,204,21,.45);
+        }
+
+        .acoes-topo{
+            display:flex;
+            align-items:center;
+            justify-content:flex-end;
+            gap:14px;
+            flex-wrap:nowrap;
+        }
+
+        .btn-quadra{
+            background:rgba(255,255,255,.10) !important;
+            border:1px solid rgba(255,255,255,.18);
+            color:white !important;
+            padding:12px 16px !important;
+            border-radius:16px;
+            font-weight:900;
+            text-decoration:none;
+        }
+
+        .btn-quadra:hover{
+            background:#0ea5e9 !important;
+            color:white !important;
+        }
+
+        .usuario-dropdown{
+            position:relative;
+            display:inline-block;
+            padding:8px 0;
+        }
+
+        .usuario-dropdown::after{
+            content:'';
+            position:absolute;
+            left:0;
+            right:0;
+            top:38px;
+            height:18px;
+        }
+
+       .usuario{
+    width:50px;
+    height:50px;
+    border-radius:50%;
+    display:flex;
+    align-items:center;
+    justify-content:center;
+
+    background:linear-gradient(
+        135deg,
+        #facc15,
+        #eab308
+    );
+
+    color:#111827 !important;
+    font-size:22px;
+    font-weight:1000;
+
+    text-decoration:none;
+
+    box-shadow:0 8px 20px rgba(250,204,21,.35);
+
+    transition:.25s;
+}
+
+.usuario:hover{
+    transform:scale(1.08);
+}
+
+        .usuario:hover{
+            background:rgba(255,255,255,.08);
+        }
+
+        .dropdown-menu{
+            position:absolute;
+            top:48px;
+            right:0;
+            background:white;
+            min-width:220px;
+            border-radius:16px;
+            box-shadow:0 14px 35px rgba(0,0,0,.28);
+            overflow:hidden;
+            display:none;
+            z-index:9999;
+        }
+
+        .usuario-dropdown:hover .dropdown-menu{
+            display:block;
+        }
+
+        .dropdown-menu a{
+            display:block;
+            padding:14px 18px;
+            color:#0b4d91 !important;
+            text-decoration:none;
+            font-weight:bold;
+            font-size:15px;
+            border-bottom:1px solid #e5e7eb;
+            background:white;
+        }
+
+        .dropdown-menu a i{
+            width:22px;
+            margin-right:8px;
+        }
+
+        .dropdown-menu a:hover{
+            background:#eef2ff;
+        }
+
+        .social-topo{
+            display:flex;
+            align-items:center;
+            gap:8px;
+        }
+
+        .social-link{
+            width:46px;
+            height:46px;
+            border-radius:50%;
+            display:flex;
+            align-items:center;
+            justify-content:center;
+            color:white !important;
+            font-size:20px;
+            text-decoration:none;
+            transition:.25s;
+            padding:0 !important;
+        }
+
+        .social-link:hover{
+            transform:scale(1.1);
+        }
+
+        .instagram{
+            background:linear-gradient(45deg,#f09433,#dc2743,#cc2366,#bc1888);
+        }
+
+        .youtube{
+            background:#ff0000;
+        }
+
+        .conteudo{
+            padding:35px;
+        }
+
+        table{
+            width:100%;
+            border-collapse:collapse;
+        }
+
+        img{
+            max-width:100%;
+        }
+
+        @media(max-width:1350px){
+            .topo{
+                grid-template-columns:1fr auto;
+            }
+
+            .menu{
+                grid-column:1 / -1;
+                justify-content:center;
+            }
+
+            .menu-spacer{
+                display:none;
+            }
+
+            .acoes-topo{
+                grid-column:1 / -1;
+                justify-content:center;
+            }
+
+            .logo-area{
+                min-width:0;
+            }
+        }
+
+        @media(max-width:768px){
+
+            .topo{
+                padding:14px 12px;
+                display:grid;
+                grid-template-columns:1fr auto;
+                align-items:center;
+                gap:12px;
+            }
+
+            .logo-area{
+                gap:10px;
+                min-width:0;
+            }
+
+            .logo-area img{
+                height:58px;
+            }
+
+            .titulo-site{
+                font-size:25px;
+            }
+
+            .subtitulo-site{
+                font-size:10px;
+                margin-top:5px;
+            }
+
+            .menu-btn{
+                display:flex;
+            }
+
+            .menu,
+            .acoes-topo{
+                display:none;
+                grid-column:1 / -1;
+                width:100%;
+                background:rgba(2,6,23,.62);
+                border:1px solid rgba(255,255,255,.12);
+                border-radius:20px;
+                padding:12px;
+                margin-top:6px;
+                grid-template-columns:1fr 1fr;
+                gap:10px;
+            }
+
+            .menu-toggle:checked ~ .menu,
+            .menu-toggle:checked ~ .acoes-topo{
+                display:grid;
+            }
+
+            .menu a,
+            .acoes-topo a,
+            .usuario{
+                display:flex;
+                align-items:center;
+                justify-content:center;
+                min-height:48px;
+                padding:12px 8px;
+                border-radius:16px;
+                background:rgba(255,255,255,.11);
+                font-size:14px;
+                text-align:center;
+            }
+
+            .btn-lancar,
+            .btn-quadra{
+                grid-column:1 / -1;
+                font-size:16px !important;
+            }
+
+            .usuario-dropdown{
+                grid-column:1 / -1;
+                width:100%;
+                padding:0;
+            }
+
+            .dropdown-menu{
+                position:static;
+                display:block;
+                width:100%;
+                margin-top:8px;
+                border-radius:14px;
+                box-shadow:none;
+            }
+
+            .dropdown-menu a{
+                font-size:14px;
+                padding:12px;
+                color:#0b4d91 !important;
+                background:white;
+            }
+
+            .social-topo{
+                grid-column:1 / -1;
+                justify-content:center;
+                margin-top:4px;
+            }
+
+            .social-link{
+                width:42px;
+                height:42px;
+                font-size:18px;
+            }
+
+            .conteudo{
+                padding:12px;
+            }
+
+            h1{
+                font-size:26px !important;
+                line-height:1.2;
+            }
+
+            h2{
+                font-size:22px !important;
+                line-height:1.2;
+            }
+
+            h3{
+                font-size:18px !important;
+            }
+
+            table{
+                display:block;
+                overflow-x:auto;
+                white-space:nowrap;
+                font-size:13px;
+            }
+
+            th,
+            td{
+                padding:8px !important;
+            }
+
+            input,
+            select,
+            textarea,
+            button{
+                max-width:100%;
+                font-size:16px;
+            }
+
+            button,
+            .btn{
+                min-height:44px;
+            }
+
+            .conteudo > div{
+                max-width:100% !important;
+            }
+
+            div[style*="grid-template-columns"]{
+                grid-template-columns:1fr !important;
+            }
+
+            div[style*="display:flex"]{
+                flex-wrap:wrap;
+            }
+        }
+
+.install-banner{
+
+    background:linear-gradient(135deg,#041b46,#0b5db3);
+
+    color:white;
+
+    display:flex;
+
+    justify-content:space-between;
+
+    align-items:center;
+
+    gap:30px;
+
+    padding:18px 28px;
+
+    box-shadow:0 10px 30px rgba(0,0,0,.18);
+
+}
+
+.install-left{
+
+    display:flex;
+
+    align-items:center;
+
+    gap:18px;
+
+}
+
+.install-icon{
+
+    width:62px;
+
+    height:62px;
+
+    border-radius:50%;
+
+    background:rgba(255,255,255,.15);
+
+    display:flex;
+
+    align-items:center;
+
+    justify-content:center;
+
+    font-size:30px;
+
+}
+
+.install-title{
+
+    font-size:22px;
+
+    font-weight:900;
+
+    margin-bottom:4px;
+
+}
+
+.install-text{
+
+    opacity:.9;
+
+    font-size:14px;
+
+}
+
+.install-right{
+
+    display:flex;
+
+    align-items:center;
+
+    gap:12px;
+
+}
+
+#btnInstallApp{
+
+    background:#facc15;
+
+    color:#111827;
+
+    border:none;
+
+    border-radius:14px;
+
+    padding:14px 24px;
+
+    font-size:15px;
+
+    font-weight:900;
+
+    cursor:pointer;
+
+    transition:.2s;
+
+}
+
+#btnInstallApp:hover{
+
+    transform:translateY(-2px);
+
+}
+
+#btnCloseInstall{
+
+    width:42px;
+
+    height:42px;
+
+    border-radius:50%;
+
+    border:none;
+
+    background:rgba(255,255,255,.15);
+
+    color:white;
+
+    font-size:22px;
+
+    cursor:pointer;
+
+}
+
+
+.notificacao-dropdown{
+    position:relative;
+}
+
+.btn-sino{
+    width:50px;
+    height:50px;
+    border-radius:50%;
+    background:rgba(255,255,255,.12);
+    color:white !important;
+    display:flex;
+    align-items:center;
+    justify-content:center;
+    text-decoration:none;
+    font-size:21px;
+    position:relative;
+}
+
+.btn-sino span{
+    position:absolute;
+    top:-5px;
+    right:-5px;
+    background:#dc2626;
+    color:white;
+    width:23px;
+    height:23px;
+    border-radius:50%;
+    display:flex;
+    align-items:center;
+    justify-content:center;
+    font-size:12px;
+    font-weight:900;
+}
+
+.notificacao-menu{
+    display:none;
+    position:absolute;
+    right:0;
+    top:58px;
+    width:320px;
+    background:white;
+    border-radius:18px;
+    box-shadow:0 18px 45px rgba(0,0,0,.28);
+    z-index:99999;
+    overflow:hidden;
+}
+
+.notificacao-dropdown:hover .notificacao-menu{
+    display:block;
+}
+
+.notificacao-menu strong{
+    display:block;
+    padding:16px;
+    color:#073763;
+    border-bottom:1px solid #e5e7eb;
+}
+
+.notificacao-menu a{
+    display:block;
+    padding:14px 16px;
+    color:#111827 !important;
+    text-decoration:none;
+    border-bottom:1px solid #e5e7eb;
+    background:white;
+}
+
+.notificacao-menu a.nova{
+    background:#eff6ff;
+}
+
+.notificacao-menu a b{
+    display:block;
+    font-size:14px;
+}
+
+.notificacao-menu a small{
+    display:block;
+    margin-top:5px;
+    color:#64748b;
+}
+
+.notificacao-menu p{
+    padding:16px;
+    color:#64748b;
+}
+
+.ver-todas{
+    text-align:center;
+    font-weight:900;
+    color:#073763 !important;
+}
+
+@media(max-width:768px){
+    .acoes-topo .usuario{
+        display:none !important;
+    }
+
+    .acoes-topo{
+        display:none;
+    }
+
+    .menu-toggle:checked ~ .acoes-topo{
+        display:grid;
+    }
+
+    .acoes-topo .notificacao-dropdown{
+        grid-column:1 / -1;
+        justify-self:center;
+    }
+}
+
+/* Controles das notificações */
+.notificacao-menu .notificacao-linha{display:flex;align-items:stretch;border-bottom:1px solid #e5e7eb;background:white;}
+.notificacao-menu .notificacao-linha.nova{background:#eff6ff;}
+.notificacao-menu .notificacao-linha>a{flex:1;min-width:0;border-bottom:0;overflow-wrap:anywhere;}
+.notificacao-menu .notificacao-linha form{display:flex;align-items:center;padding:0 9px;}
+.notificacao-menu .notificacao-excluir{border:0;background:transparent;color:#64748b;cursor:pointer;font-size:20px;padding:7px 10px;border-radius:9px;}
+.notificacao-menu .notificacao-excluir:hover{background:#fee2e2;color:#b91c1c;}
+.notificacao-menu .notificacao-acoes{display:flex;flex-wrap:wrap;gap:8px;padding:10px 12px;border-bottom:1px solid #e5e7eb;}
+.notificacao-menu .notificacao-acoes form{flex:1;}
+.notificacao-menu .notificacao-acoes button{width:100%;background:#eef2f7;border:0;color:#0b4d91;padding:10px 8px;border-radius:9px;font-weight:700;cursor:pointer;font-size:12px;}
+.notificacao-menu .notificacao-acoes button.destrutivo{background:#fee2e2;color:#991b1b;}
+@media(max-width:768px){.notificacao-menu{right:50%;transform:translateX(50%);width:min(340px,calc(100vw - 28px));max-height:65vh;overflow-y:auto;}}
+    </style>
+</head>
+
+<body>
+
+<header class="topo">
+
+    <div class="logo-area">
+        <img src="{% static 'img/logo.png' %}" alt="Tênis Panambi">
+
+        <div>
+            <div class="titulo-site">
+                Tênis<br>Panambi
+            </div>
+
+            <div class="subtitulo-site">
+                Portal Oficial
+            </div>
+        </div>
+    </div>
+
+    <input type="checkbox" id="menu-toggle" class="menu-toggle">
+
+<label for="menu-toggle" class="menu-btn">
+    <i class="fa-solid fa-bars"></i>
+</label>
+
+<nav class="menu">
+
+    <a href="/">
+        <i class="fa-solid fa-house"></i> Início
+    </a>
+
+    <a href="/ranking/">
+        <i class="fa-solid fa-chart-simple"></i> Ranking
+    </a>
+
+    <a href="/estatisticas-simples/">
+        <i class="fa-solid fa-chart-line"></i> Estatísticas Simples
+    </a>
+
+    <div class="menu-dropdown">
+        <a href="#" class="menu-dropdown-btn">
+            <i class="fa-solid fa-trophy"></i> Champ Duplas
+            <i class="fa-solid fa-chevron-down"></i>
+        </a>
+
+        <div class="menu-dropdown-content">
+            <a href="/estatisticas-championship/">
+                <i class="fa-solid fa-chart-line"></i> Estatísticas
+            </a>
+
+            <a href="/mural-campeoes/">
+                <i class="fa-solid fa-medal"></i> Campeões
+            </a>
+
+            <a href="/champ-duplas/selos/">
+                <i class="fa-solid fa-shield-halved"></i> Selos e Conquistas
+            </a>
+        </div>
+    </div>
+
+    <div class="menu-dropdown">
+        <a href="#" class="menu-dropdown-btn">
+            <i class="fa-solid fa-calendar-days"></i> Torneios
+            <i class="fa-solid fa-chevron-down"></i>
+        </a>
+
+        <div class="menu-dropdown-content">
+            <a href="/calendario/">
+                <i class="fa-solid fa-calendar-days"></i> Calendário Oficial
+            </a>
+
+            <a href="/torneios-historico/">
+                <i class="fa-solid fa-trophy"></i> Histórico de Torneios
+            </a>
+        </div>
+    </div>
+
+    <a href="/head-to-head/">
+        <i class="fa-solid fa-circle-half-stroke"></i> Head to Head
+    </a>
+
+    <span class="menu-spacer"></span>
+
+    {% if user.is_authenticated %}
+        <a href="/lancar-jogo/" class="btn-lancar">
+            <i class="fa-solid fa-plus"></i> Lançar Jogo
+        </a>
+    {% endif %}
+
+</nav>
+
+<div class="acoes-topo">
+
+    {% if user.is_authenticated %}
+
+        <div class="notificacao-dropdown">
+
+            <a href="/notificacoes/" class="btn-sino">
+                <i class="fa-solid fa-bell"></i>
+
+                {% if notificacoes_nao_lidas > 0 %}
+                    <span>{{ notificacoes_nao_lidas }}</span>
+                {% endif %}
+            </a>
+
+            <div class="notificacao-menu">
+                <strong>🔔 Notificações</strong>
+
+                {% for n in ultimas_notificacoes %}
+                    <div class="notificacao-linha {% if not n.lida %}nova{% endif %}">
+                        <a href="{% url 'abrir_notificacao' n.id %}">
+                            <b>{{ n.titulo }}</b>
+                            <small>{{ n.mensagem|truncatechars:70 }}</small>
+                        </a>
+                        <form method="post" action="{% url 'excluir_notificacao' n.id %}">
+                            {% csrf_token %}
+                            <button type="submit" class="notificacao-excluir" title="Excluir esta notificação" aria-label="Excluir notificação">&times;</button>
+                        </form>
+                    </div>
+                {% empty %}
+                    <p>Nenhuma notificação.</p>
+                {% endfor %}
+
+                {% if ultimas_notificacoes %}
+                <div class="notificacao-acoes">
+                    <form method="post" action="{% url 'marcar_notificacoes_lidas' %}">
+                        {% csrf_token %}
+                        <button type="submit">Marcar como lidas</button>
+                    </form>
+                    <form method="post" action="{% url 'limpar_notificacoes' %}" onsubmit="return confirm('Remover todas as suas notificações?');">
+                        {% csrf_token %}
+                        <button type="submit" class="destrutivo">Limpar todas</button>
+                    </form>
+                </div>
+                {% endif %}
+                <a href="{% url 'notificacoes' %}" class="ver-todas">Ver todas</a>
+            </div>
+
+        </div>
+
+        <div class="usuario-dropdown">
+
+            <a href="#" class="usuario">
+                {{ user.username|first|upper }}
+            </a>
+
+            <div class="dropdown-menu">
+
+                <a href="/notificacoes/">
+                    <i class="fa-solid fa-bell"></i> Notificações
+                </a>
+
+                <a href="/meu-painel/">
+                    <i class="fa-solid fa-user"></i> Meu Painel
+                </a>
+
+                <a href="/meus-jogos/">
+                    <i class="fa-solid fa-calendar-days"></i> Meus Jogos
+                </a>
+
+                <a href="/meu-perfil/">
+                    <i class="fa-solid fa-id-card"></i> Meu Perfil
+                </a>
+
+                <a href="#" id="btnInstallMenu">
+                    <i class="fa-solid fa-mobile-screen-button"></i> Instalar App
+                </a>
+
+                <a href="/password_change/">
+                    <i class="fa-solid fa-key"></i> Trocar Senha
+                </a>
+
+                <a href="/logout/">
+                    <i class="fa-solid fa-right-from-bracket"></i> Sair
+                </a>
+
+            </div>
+
+        </div>
+
+    {% else %}
+
+        <a href="/login/" class="btn-lancar">
+            <i class="fa-solid fa-right-to-bracket"></i> Login
+        </a>
+
+        <a href="/cadastro/" class="btn-quadra">
+            <i class="fa-solid fa-user-plus"></i> Criar Conta
+        </a>
+
+    {% endif %}
+
+    <div class="social-topo">
+
+        <a href="https://instagram.com/tenispanambi" target="_blank" class="social-link instagram">
+            <i class="fab fa-instagram"></i>
+        </a>
+
+        <a href="https://youtube.com/@tenispanambi" target="_blank" class="social-link youtube">
+            <i class="fab fa-youtube"></i>
+        </a>
+
+    </div>
+
+</div>
+    
+</header>
+
+<div id="install-banner" style="display:none;">
+
+    <div class="install-banner">
+
+        <div class="install-left">
+
+            <div class="install-icon">
+                📱
+            </div>
+
+            <div>
+
+                <div class="install-title">
+                    Instale o App Tênis Panambi
+                </div>
+
+                <div class="install-text">
+                    Tenha acesso rápido ao Ranking, Quadras, Torneios, Estatísticas e muito mais diretamente na tela do seu celular.
+                </div>
+
+            </div>
+
+        </div>
+
+        <div class="install-right">
+
+            <button id="btnInstallApp">
+                📲 Instalar Agora
+            </button>
+
+            <button id="btnCloseInstall">
+                ✕
+            </button>
+
+        </div>
+
+    </div>
+
+</div>
+
+<div class="conteudo">
+
+    {% block content %}
+    {% endblock %}
+
+</div>
+
+<script>
+
+let deferredPrompt;
+
+const banner=document.getElementById("install-banner");
+const install=document.getElementById("btnInstallApp");
+const fechar=document.getElementById("btnCloseInstall");
+const installMenu=document.getElementById("btnInstallMenu");
+
+function appJaInstalado(){
+    return window.matchMedia("(display-mode: standalone)").matches ||
+           window.navigator.standalone === true;
+}
+
+async function instalarApp(){
+
+    if(appJaInstalado()){
+        alert("O App Tênis Panambi já está instalado neste dispositivo.");
+        return;
+    }
+
+    if(deferredPrompt){
+        deferredPrompt.prompt();
+        await deferredPrompt.userChoice;
+        deferredPrompt = null;
+        if(banner){
+            banner.style.display="none";
+        }
+        return;
+    }
+
+    const ehIOS = /iphone|ipad|ipod/i.test(navigator.userAgent);
+
+    if(ehIOS){
+        alert("No iPhone/iPad: toque no botão Compartilhar do Safari e depois em ‘Adicionar à Tela de Início’. ");
+    }else{
+        alert("A instalação automática não está disponível neste navegador agora. Abra o site pelo Chrome ou Edge e tente novamente.");
+    }
+}
+
+window.addEventListener("beforeinstallprompt",(e)=>{
+    e.preventDefault();
+    deferredPrompt=e;
+
+    if(banner && !localStorage.getItem("fechouInstall")){
+        banner.style.display="block";
+    }
+});
+
+if(install){
+    install.addEventListener("click",async()=>{
+        await instalarApp();
+    });
+}
+
+if(installMenu){
+    installMenu.addEventListener("click",async(e)=>{
+        e.preventDefault();
+        await instalarApp();
+    });
+}
+
+if(fechar){
+    fechar.addEventListener("click",()=>{
+        if(banner){
+            banner.style.display="none";
+        }
+        localStorage.setItem("fechouInstall","1");
+    });
+}
+
+window.addEventListener("appinstalled",()=>{
+    deferredPrompt = null;
+    if(banner){
+        banner.style.display="none";
+    }
+});
+
+</script>
+
+<script>
+
+if ("serviceWorker" in navigator) {
+
+    window.addEventListener("load", function(){
+
+        navigator.serviceWorker.register("/static/service-worker.js")
+            .then(function(){
+
+                console.log("PWA iniciado.");
+
+            })
+            .catch(function(err){
+
+                console.log(err);
+
+            });
+
+    });
+
+}
+
+</script>
+
+<script src="https://cdn.jsdelivr.net/npm/tom-select@2.3.1/dist/js/tom-select.complete.min.js"></script>
+
+</body>
+</html>

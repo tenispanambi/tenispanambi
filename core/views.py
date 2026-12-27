@@ -308,13 +308,12 @@ def _calcular_ranking_ate_rodada(torneio, categoria, ate_rodada):
     jogos = Jogo.objects.filter(
         torneio=torneio,
         categoria=categoria,
-        status='CONFIRMADO',
         tipo_jogo='CHAMPIONSHIP_DUPLAS',
         rodada__isnull=False,
         rodada__lte=ate_rodada
     ).filter(
         Q(fase__isnull=True) | Q(fase='')
-    ).order_by(
+    ).filter(Q(status='CONFIRMADO') | Q(central_partida__isnull=False)).order_by(
         'rodada',
         'id'
     )
@@ -365,6 +364,8 @@ def _calcular_ranking_ate_rodada(torneio, categoria, ate_rodada):
                 continue
 
             controle_rodadas[chave_rodada] += 1
+            if jogo.status != 'CONFIRMADO':
+                continue
 
             if p.lado == 'A':
                 games_feitos = jogo.total_games_lado_a()
@@ -987,7 +988,7 @@ def meus_jogos(request):
 
     participacoes = list(
         ParticipanteJogo.objects.filter(jogador=jogador)
-        .select_related('jogo', 'jogo__torneio', 'jogo__categoria')
+        .select_related('jogo', 'jogo__torneio', 'jogo__categoria', 'jogo__central_partida')
         .order_by('jogo__rodada', 'jogo__id', 'id')
     )
 
@@ -1017,7 +1018,8 @@ def meus_jogos(request):
             p.motivo_desconsiderado = 'Jogo amistoso/simples: vale para histórico, mas não soma ranking.'
             continue
 
-        if jogo.status != 'CONFIRMADO':
+        central_oficial = getattr(jogo, 'central_partida', None) is not None
+        if jogo.status != 'CONFIRMADO' and not central_oficial:
             p.motivo_desconsiderado = 'Jogo ainda não confirmado.'
             continue
 
@@ -1044,11 +1046,14 @@ def meus_jogos(request):
 
         chave = (jogo.torneio_id, categoria.id, rodada)
         if controle_rodadas.get(chave, 0) >= categoria.max_jogos_por_rodada:
-            p.historico_valido = True
+            p.historico_valido = jogo.status == 'CONFIRMADO'
             p.motivo_desconsiderado = 'Excedeu o limite de jogos válidos nesta rodada.'
             continue
 
         controle_rodadas[chave] = controle_rodadas.get(chave, 0) + 1
+        if jogo.status != 'CONFIRMADO':
+            p.motivo_desconsiderado = 'Partida válida reservada; aguardando resolução do resultado.'
+            continue
         p.historico_valido = True
 
         if p.lado == 'A':
@@ -1103,6 +1108,10 @@ def meus_jogos(request):
 
 @login_required
 def lancar_resultado(request, jogo_id):
+    from .central_resultados import jogo_central
+    if jogo_central(jogo_id):
+        messages.error(request, 'Resultado da Central: correções são feitas pela organização.')
+        return redirect('meus_jogos')
 
     jogador = Jogador.objects.get(
         usuario=request.user
@@ -1251,6 +1260,9 @@ def _avisar_resultado_confirmado(jogo, confirmado_por=None):
 
 @login_required
 def confirmar_resultado(request, jogo_id):
+    from .central_resultados import jogo_central, resposta_central
+    if jogo_central(jogo_id):
+        return resposta_central(request, jogo_id, 'confirmar')
     jogo = get_object_or_404(
         Jogo,
         id=jogo_id
@@ -1279,6 +1291,9 @@ def confirmar_resultado(request, jogo_id):
 
 @login_required
 def contestar_resultado(request, jogo_id):
+    from .central_resultados import jogo_central, resposta_central
+    if jogo_central(jogo_id):
+        return resposta_central(request, jogo_id, 'contestar')
 
     jogador_logado = Jogador.objects.filter(
         usuario=request.user
@@ -1899,6 +1914,14 @@ def lancar_jogo(request):
 
             adversario_1 = Jogador.objects.get(id=adversario_1_id)
 
+        if tipo_jogo_salvar == 'CHAMPIONSHIP_DUPLAS' and rodada and not fase:
+            from .central_models import CentralRodada
+            # Serializa com a abertura oficial da Central.
+            Torneio.objects.select_for_update().get(pk=torneio.pk)
+            if CentralRodada.objects.filter(torneio=torneio, numero=rodada, modo_oficial=True).exists():
+                messages.error(request, 'Esta rodada é gerenciada pela Central Championship. Lance o resultado no tablet.')
+                return redirect('/lancar-jogo/')
+
         jogo = Jogo.objects.create(
             tipo_jogo=tipo_jogo_salvar,
             torneio=torneio,
@@ -2038,6 +2061,9 @@ def mural_campeoes(request):
     )
 @login_required
 def confirmar_resultado_usuario(request, jogo_id):
+    from .central_resultados import jogo_central, resposta_central
+    if jogo_central(jogo_id):
+        return resposta_central(request, jogo_id, 'confirmar')
 
     jogador_logado = Jogador.objects.filter(
         usuario=request.user
@@ -3348,6 +3374,7 @@ def detalhe_notificacao_resultado(request, jogo_id):
             'jogo': jogo,
             'participantes': participantes,
             'participacao': participacao,
+            'central_oficial': getattr(jogo, 'central_partida', None) is not None,
         }
     )
 
