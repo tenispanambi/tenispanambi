@@ -1,14 +1,14 @@
 """Painel público somente leitura: nenhuma operação de fila/ranking."""
 from collections import defaultdict
-from itertools import combinations
 from django.http import JsonResponse, Http404
 from django.shortcuts import render
 from django.utils import timezone
 from django.views.decorators.cache import never_cache
 from django.views.decorators.http import require_safe
 from .central_models import CentralRodada, CentralPartida
-from .central_quadras import fila_disponivel, parceiros_usados, opcoes_duplas, pode_chamar
+from .central_quadras import fila_disponivel, parceiros_usados, pode_chamar
 from .central_views import campeonatos
+from .central_previsao import jogos_concluidos, marcar_jogos, duracao_partida, prever_chamadas
 from .models import Jogo, InscricaoTorneio
 from django.db.models import Q
 
@@ -29,9 +29,18 @@ def times(participantes):
     return [[atleta(p.jogador) for p in participantes if p.lado == lado] for lado in ("A", "B")]
 
 
-def partida_publica(p):
+def atleta_rodada(p, contagem, limite):
+    marcar_jogos(p, contagem, limite)
+    return {**atleta(p.jogador), "jogos": p.jogos_rodada,
+            "limite_atingido": p.limite_atingido}
+
+
+def partida_publica(p, contagem):
+    participantes = list(p.atletas.all())
     return {"id": p.pk, "quadra": p.quadra, "categoria": p.categoria.categoria,
-            "inicio": iso(p.iniciou_em), "duplas": times(p.atletas.all())}
+            "inicio": iso(p.iniciou_em), "duplas": [
+                [atleta_rodada(a, contagem, p.categoria.max_jogos_por_rodada)
+                 for a in participantes if a.lado == lado] for lado in ("A", "B")]}
 
 
 def resultado_publico(p):
@@ -42,27 +51,9 @@ def resultado_publico(p):
     sets = sorted(j.sets.all(), key=lambda s: (s.numero_set, s.pk))
     vencedor = next((x.lado for x in participantes if x.vencedor), None)
     return {"id": p.pk, "quadra": p.quadra, "categoria": p.categoria.categoria,
-            "fim": iso(p.terminou_em), "duplas": times(participantes),
+            "fim": iso(p.terminou_em), "duracao": duracao_partida(p), "duplas": times(participantes),
             "status": status, "vencedor": vencedor if status == "CONFIRMADO" else None,
             "placar": [[s.games_lado_a, s.games_lado_b] for s in sets] if status != "CONTESTADO" else []}
-
-
-def grupos_possiveis(fila, usados):
-    """Mesma prioridade de conclusão do quarteto usada no despacho, sem sortear."""
-    categorias = defaultdict(list)
-    for p in sorted(fila, key=lambda x: (x.ordem_fila, x.pk)):
-        categorias[p.categoria_id].append(p)
-    candidatos = []
-    # Somente o primeiro quarteto viável de cada categoria é previsão.
-    for itens in categorias.values():
-        for i in range(3, len(itens)):
-            grupo = next(((*anteriores, itens[i]) for anteriores in combinations(itens[:i], 3)
-                          if opcoes_duplas((*anteriores, itens[i]), usados)), None)
-            if grupo:
-                candidatos.append(grupo)
-                break
-    candidatos.sort(key=lambda g: (g[-1].ordem_fila, tuple(p.ordem_fila for p in g)))
-    return [{"categoria": g[0].categoria.categoria, "atletas": [atleta(p.jogador) for p in g]} for g in candidatos]
 
 
 def destaques(rodada):
@@ -136,14 +127,20 @@ def ao_vivo_dados(request):
                                "despacho": bool(aberta and rodada.despacho_ativo and pode_chamar(rodada))}
             partidas = rodada.partidas.filter(simulacao=False).select_related("categoria")
             if aberta:
-                dados["quadras"] = [partida_publica(p) for p in partidas.filter(terminou_em__isnull=True)
-                                   .prefetch_related("atletas__jogador").order_by("quadra")]
+                em_jogo = list(partidas.filter(terminou_em__isnull=True)
+                               .prefetch_related("atletas__jogador", "atletas__presenca").order_by("quadra"))
+                contagem = jogos_concluidos(rodada)
+                dados["quadras"] = [partida_publica(p, contagem) for p in em_jogo]
                 fila = fila_disponivel(rodada)
                 for p in fila:
                     if p.categoria.categoria in dados["filas"]:
-                        dados["filas"][p.categoria.categoria].append(atleta(p.jogador))
-                if len(fila) >= 4:
-                    dados["proximos"] = grupos_possiveis(fila, parceiros_usados(rodada))
+                        dados["filas"][p.categoria.categoria].append(
+                            atleta_rodada(p, contagem, p.categoria.max_jogos_por_rodada))
+                if fila:
+                    dados["proximos"] = [{"categoria": g["letra"], "tipo": g["tipo"],
+                        "faltam": g["faltam"], "quadras": g["quadras"], "ordem_pronto": g["ordem_pronto"],
+                        "atletas": [atleta(p.jogador) for p in g["jogadores"]]}
+                         for g in prever_chamadas(fila, em_jogo, parceiros_usados(rodada))]
                 dados["presentes"] = rodada.presencas.filter(saiu_em__isnull=True).count()
             finalizadas = partidas.filter(terminou_em__isnull=False, jogo__isnull=False)
             dados["finalizadas"] = finalizadas.count()

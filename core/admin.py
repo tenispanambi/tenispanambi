@@ -1,5 +1,10 @@
 from django.contrib import admin
 from django import forms
+from django.contrib import messages
+from django.core.exceptions import PermissionDenied
+from django.db.models import Q
+from .central_models import CentralPartida
+from .central_admin import central_vinculado, operacao_admin
 
 from .models import (
     Jogador,
@@ -33,6 +38,28 @@ class ParticipanteInline(admin.TabularInline):
 class SetInline(admin.TabularInline):
     model = SetJogo
     extra = 3
+
+
+class LeituraCentralMixin:
+    extra = 0
+    can_delete = False
+
+    def has_add_permission(self, request, obj=None):
+        return False
+
+    def has_change_permission(self, request, obj=None):
+        return False
+
+    def has_delete_permission(self, request, obj=None):
+        return False
+
+
+class ParticipanteCentralInline(LeituraCentralMixin, ParticipanteInline):
+    pass
+
+
+class SetCentralInline(LeituraCentralMixin, SetInline):
+    pass
 
 
 @admin.register(Jogador)
@@ -247,6 +274,67 @@ class JogoAdmin(admin.ModelAdmin):
     list_per_page = 20
     ordering = ('-data_jogo', '-id')
     inlines = [ParticipanteInline, SetInline]
+    actions = ['confirmar_central_admin', 'reparar_central_admin']
+
+    def get_actions(self, request):
+        actions = super().get_actions(request)
+        if not request.user.is_superuser:
+            actions.pop('confirmar_central_admin', None)
+            actions.pop('reparar_central_admin', None)
+        return actions
+
+    def has_change_permission(self, request, obj=None):
+        if central_vinculado(obj):
+            # A ficha do jogo da Central é somente leitura, inclusive para superusuários.
+            # As duas ações explícitas de manutenção continuam disponíveis na listagem.
+            return False
+        return super().has_change_permission(request, obj)
+
+    def has_delete_permission(self, request, obj=None):
+        if central_vinculado(obj):
+            return False
+        return super().has_delete_permission(request, obj)
+
+    def get_inlines(self, request, obj=None):
+        if central_vinculado(obj):
+            return [ParticipanteCentralInline, SetCentralInline]
+        return super().get_inlines(request, obj)
+
+    def get_readonly_fields(self, request, obj=None):
+        if central_vinculado(obj):
+            return tuple(f.name for f in obj._meta.fields) + ('origem_central',)
+        return super().get_readonly_fields(request, obj)
+
+    @admin.display(description='Origem da Central Championship')
+    def origem_central(self, obj):
+        p = CentralPartida.objects.filter(jogo_id=obj.pk).select_related(
+            'rodada__torneio', 'categoria').first()
+        if not p:
+            return '—'
+        return f'{p.rodada.torneio} · Categoria {p.categoria.categoria} · Rodada {p.rodada.numero} · Quadra {p.quadra}'
+
+    def _acao_central(self, request, queryset, acao):
+        if not request.user.is_superuser:
+            raise PermissionDenied
+        total = 0
+        for jogo_id in queryset.values_list('pk', flat=True):
+            try:
+                operacao_admin(jogo_id, request.user, acao)
+            except ValueError as exc:
+                self.message_user(request, f'Jogo {jogo_id}: {exc}', level=messages.WARNING)
+            else:
+                total += 1
+        if total:
+            self.message_user(request, f'{total} jogo(s) da Central processado(s). Ranking recalculado.',
+                              level=messages.SUCCESS)
+
+    @admin.action(description='Confirmar resultados pendentes da Central (organização)', permissions=['change'])
+    def confirmar_central_admin(self, request, queryset):
+        self._acao_central(request, queryset, 'confirmar')
+
+    @admin.action(description='Recuperar vínculos ausentes de jogos confirmados da Central', permissions=['change'])
+    def reparar_central_admin(self, request, queryset):
+        self._acao_central(request, queryset, 'reparar')
 
     def status_ranking(self, obj):
         if obj.status != 'CONFIRMADO':
@@ -256,7 +344,7 @@ class JogoAdmin(admin.ModelAdmin):
             return 'Fase final'
 
         if not obj.torneio or not obj.categoria:
-            return 'Histórico'
+            return 'Vínculo incompleto (Central)' if central_vinculado(obj) else 'Histórico'
 
         participantes = ParticipanteJogo.objects.filter(jogo=obj)
         jogadores_contabilizados = []
@@ -276,19 +364,18 @@ class JogoAdmin(admin.ModelAdmin):
                 jogo__torneio=obj.torneio,
                 jogo__categoria=obj.categoria,
                 jogo__rodada=obj.rodada,
-                jogo__status='CONFIRMADO',
+                jogo_id__lte=obj.pk,
                 jogador=p.jogador
-            ).order_by('jogo__id')
+            )
+            if obj.tipo_jogo == 'CHAMPIONSHIP_DUPLAS':
+                jogos_rodada = jogos_rodada.filter(jogo__tipo_jogo='CHAMPIONSHIP_DUPLAS').filter(
+                    Q(jogo__fase__isnull=True) | Q(jogo__fase='')).filter(
+                    Q(jogo__status='CONFIRMADO') | Q(jogo__central_partida__isnull=False))
+            else:
+                jogos_rodada = jogos_rodada.filter(jogo__status='CONFIRMADO')
+            posicao = jogos_rodada.values('jogo_id').distinct().count()
 
-            posicao = 0
-
-            for item in jogos_rodada:
-                posicao += 1
-
-                if item.jogo.id == obj.id:
-                    break
-
-            if posicao <= obj.categoria.max_jogos_por_rodada:
+            if 0 < posicao <= obj.categoria.max_jogos_por_rodada:
                 jogadores_contabilizados.append(p.jogador.id)
 
         if len(jogadores_contabilizados) == 0:
@@ -304,12 +391,16 @@ class JogoAdmin(admin.ModelAdmin):
     status_ranking.short_description = 'Ranking'
 
     def save_model(self, request, obj, form, change):
+        if change and central_vinculado(obj):
+            raise PermissionDenied('Use as ações da Central; a ficha não pode ser editada.')
         super().save_model(request, obj, form, change)
 
         if obj.status == 'CONFIRMADO' and obj.torneio and obj.categoria:
             recalcular_ranking(obj.torneio, obj.categoria)
 
     def delete_model(self, request, obj):
+        if central_vinculado(obj):
+            raise PermissionDenied('Jogos da Central não podem ser excluídos pelo administrador.')
         torneio = obj.torneio
         categoria = obj.categoria
 
@@ -319,6 +410,8 @@ class JogoAdmin(admin.ModelAdmin):
             recalcular_ranking(torneio, categoria)
 
     def delete_queryset(self, request, queryset):
+        if CentralPartida.objects.filter(jogo_id__in=queryset.values('pk')).exists():
+            raise PermissionDenied('A seleção contém jogos da Central protegidos.')
         recalculos = []
 
         for obj in queryset:

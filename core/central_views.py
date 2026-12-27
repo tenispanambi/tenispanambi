@@ -13,6 +13,8 @@ from .central_models import CentralRodada, CentralPresenca, CentralMovimento, Ce
 from .central_quadras import simulacao_permitida, despachar, finalizar_simulacao, fila_disponivel, pode_chamar
 from .central_resultados import lancar as lancar_oficial, reenviar
 from .central_fila import organizar_fila
+from .central_quadras import parceiros_usados
+from .central_previsao import jogos_concluidos, marcar_jogos, duracao_partida, prever_chamadas
 
 GRUPO = "Central Championship"
 
@@ -185,7 +187,10 @@ def painel(request):
         ctx.update(rodada=rodada, historico=rodadas[:20],
                    sugestao=(rodadas.filter(modo_oficial=True).order_by("-numero").values_list("numero", flat=True).first() or 0)+1)
         oficiais = CentralPartida.objects.filter(rodada__torneio=torneio,simulacao=False,jogo__isnull=False).select_related("jogo","lancador","rodada","categoria")
-        ctx.update(contestados=oficiais.filter(jogo__status="CONTESTADO"), resultados_recentes=oficiais[:15])
+        recentes = list(oficiais.order_by("-terminou_em", "-pk")[:15])
+        for partida in recentes:
+            partida.duracao_texto = duracao_partida(partida)
+        ctx.update(contestados=oficiais.filter(jogo__status="CONTESTADO"), resultados_recentes=recentes)
         if rodada:
             presentes = list(rodada.presencas.filter(saiu_em__isnull=True).select_related("jogador", "categoria"))
             presencas = fila_disponivel(rodada)
@@ -197,8 +202,17 @@ def painel(request):
                 quadras.append(dict(n=n,partida=partida,outra=bool(partida and partida.rodada_id!=rodada.pk),
                     lado_a=[a for a in atletas if a.lado=="A"],lado_b=[a for a in atletas if a.lado=="B"],atletas=atletas))
             ctx.update(quadras=quadras, partidas_finalizadas=rodada.partidas.filter(terminou_em__isnull=False).count(), pode_chamar=pode_chamar(rodada))
-            filas, prontos = organizar_fila(presencas)
+            filas, _ = organizar_fila(presencas)
+            contagem = jogos_concluidos(rodada)
+            for q in quadras:
+                if q["partida"] and not q["outra"]:
+                    for a in q["atletas"]:
+                        marcar_jogos(a, contagem, q["partida"].categoria.max_jogos_por_rodada)
+            em_jogo = [p for p in partidas if p.rodada_id == rodada.pk]
+            previsao = prever_chamadas(presencas, em_jogo, parceiros_usados(rodada)) if presencas else []
+            prontos = [g for g in previsao if g["tipo"] == "pronto"]
             for p in presencas:
+                marcar_jogos(p, contagem, p.categoria.max_jogos_por_rodada)
                 try:
                     p.foto_segura = p.jogador.foto.url if p.jogador.foto else ""
                 except (ValueError, AttributeError):
@@ -206,7 +220,7 @@ def painel(request):
             inscricoes = InscricaoTorneio.objects.filter(torneio=torneio, categoria__torneio=torneio,
                 categoria__categoria__in=["A", "B", "C"], ativo=True).exclude(
                     jogador_id__in=[p.jogador_id for p in presentes]).select_related("jogador", "categoria").order_by("jogador__nome")
-            ctx.update(filas=filas, prontos=prontos, inscricoes=inscricoes, quantidade=len(presencas),
+            ctx.update(filas=filas, prontos=prontos, previsao=previsao, inscricoes=inscricoes, quantidade=len(presencas),
                        movimentos=rodada.movimentos.select_related("presenca__jogador", "presenca__categoria")[:30])
         elif request.GET.get("historico"):
             try:
