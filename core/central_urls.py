@@ -25,3 +25,7 @@ urlpatterns = [
     path("login/", CentralLoginView.as_view(), name="central_login"),
     path("sair/", LogoutView.as_view(next_page=reverse_lazy("central_login")), name="central_logout"),
 ]
+
+# CENTRAL_CHAMPIONSHIP_ETAPA4
+from .central_publico import ao_vivo, ao_vivo_dados
+urlpatterns += [path('ao-vivo/', ao_vivo, name='central_ao_vivo'), path('ao-vivo/dados/', ao_vivo_dados, name='central_ao_vivo_dados')]

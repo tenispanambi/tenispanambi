@@ -8,7 +8,7 @@
 @media(max-width:700px){.court-grid{grid-template-columns:1fr}.court-teams{gap:5px}.court-team{padding:8px}}
 .sets-central{display:grid;grid-template-columns:1fr 1fr 1fr;gap:5px;align-items:center;margin:12px 0}.sets-central input{width:100%;min-width:0;text-align:center}.sets-central label{font-size:13px}.contestacao{padding:14px;border:1px solid #efc38b;border-radius:10px;margin:10px 0;background:#fff8e9}.contestacao form{max-width:420px}.lista-resultados{overflow:auto}
 </style></head><body>
-<header><div><small>TÊNIS PANAMBI</small><h1>Central Championship</h1></div><div class="controls"><button class="secondary" id="fullscreen" type="button" hidden>Tela cheia</button><button class="secondary" type="button" onclick="location.reload()">Atualizar</button><form method="post" action="{% url 'central_logout' %}">{% csrf_token %}<button class="secondary">Sair do painel</button></form></div></header>
+<header><div><small>TÊNIS PANAMBI</small><h1>Central Championship</h1></div><div class="controls"><!-- CENTRAL_CHAMPIONSHIP_ETAPA4 --><a href="{% url 'central_ao_vivo' %}{% if torneio %}?torneio={{ torneio.pk }}{% endif %}" target="_blank" rel="noopener" style="background:#d0fa36;color:#082333;padding:11px 17px;border-radius:8px;font-weight:700;text-decoration:none">Painel ao vivo</a><button class="secondary" id="fullscreen" type="button" hidden>Tela cheia</button><button class="secondary" type="button" onclick="location.reload()">Atualizar</button><form method="post" action="{% url 'central_logout' %}">{% csrf_token %}<button class="secondary">Sair do painel</button></form></div></header>
 <main>
 {% for message in messages %}<div class="message {{ message.tags }}" role="status">{{ message }}</div>{% endfor %}
 {% if not torneio %}
